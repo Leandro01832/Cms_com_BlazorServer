@@ -22,7 +22,7 @@
         </div>
     </div>
 
-    <div class="nav-scrollable @NavMenuCssClass" >
+    <div class="nav-scrollable @NavMenuCssClass" style="z-index: 0;" >
         <nav class="flex-column">
             
             <div class="nav-item px-3">
@@ -201,7 +201,11 @@
     private string? userName = null;
     List<IdentityUserImage> usuarios = new List<IdentityUserImage>();
 
-    private void ToggleNavMenu() => collapseNavMenu = !collapseNavMenu;
+    private async void ToggleNavMenu()
+    {        
+         collapseNavMenu = !collapseNavMenu;
+        
+    } 
 
     private async Task<T> ExecuteDbContextAsync<T>(Func<ApplicationDbContext, Task<T>> action)
     {

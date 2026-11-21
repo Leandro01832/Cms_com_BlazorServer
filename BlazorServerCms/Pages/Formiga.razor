@@ -1,0 +1,139 @@
+@page "/formiga"
+@using System.Timers
+@implements IDisposable
+@inject IJSRuntime JS
+
+<div class="ant-container" style="margin-left: 60px;">
+    <h3>Formiga de Langton</h3>
+    
+    <div class="controls">
+        <button @onclick="ToggleSimulation">@(_isRunning ? "Pausar" : "Iniciar")</button>
+        <button @onclick="Step" disabled="@_isRunning">1 Passo</button>
+        <button @onclick="Reset">Reiniciar</button>
+        <span>Passos: <strong>@_steps</strong></span>
+    </div>
+
+    <canvas @ref="_canvasRef" width="@(_gridSize * _cellSize)" height="@(_gridSize * _cellSize)" style="border: 1px solid #ccc;"></canvas>
+</div>
+
+@code {
+    private ElementReference _canvasRef;
+    private const int _gridSize = 100; // Grade 100x100
+    private const int _cellSize = 6;   // Tamanho de cada célula em pixels
+    private const int _stepsPerTick = 20; // Passos por atualização visual
+
+    // 0 = Branco, 1 = Preto
+    private int[,] _grid = new int[_gridSize, _gridSize];
+    
+    // Posição e Direção (0: Norte, 1: Leste, 2: Sul, 3: Oeste)
+    private int _antX;
+    private int _antY;
+    private int _direction;
+    private int _steps;
+    private bool _isRunning;
+    private Timer? _timer;
+
+    protected override void OnInitialized()
+    {
+        InitializeSimulation();
+        _timer = new Timer(30); // ~33 FPS
+        _timer.Elapsed += async (sender, e) => await OnTimerTick();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await DrawFullGrid();
+        }
+    }
+
+    private void InitializeSimulation()
+    {
+        _grid = new int[_gridSize, _gridSize];
+        _antX = _gridSize / 2;
+        _antY = _gridSize / 2;
+        _direction = 0; // Começa apontando para o Norte
+        _steps = 0;
+    }
+
+    private void ToggleSimulation()
+    {
+        _isRunning = !_isRunning;
+        if (_isRunning) _timer?.Start();
+        else _timer?.Stop();
+    }
+
+    private async Task OnTimerTick()
+    {
+        if (!_isRunning) return;
+
+        for (int i = 0; i < _stepsPerTick; i++)
+        {
+            ExecuteSingleStep();
+        }
+
+        await InvokeAsync(async () =>
+        {
+            await DrawFullGrid();
+            StateHasChanged();
+        });
+    }
+
+    private async Task Step()
+    {
+        ExecuteSingleStep();
+        await DrawFullGrid();
+    }
+
+    private void ExecuteSingleStep()
+    {
+        int currentColor = _grid[_antX, _antY];
+
+        if (currentColor == 0)
+        {
+            // Branco: vira 90° à direita e pinta de preto
+            _direction = (_direction + 1) % 4;
+            _grid[_antX, _antY] = 1;
+        }
+        else
+        {
+            // Preto: vira 90° à esquerda e pinta de branco
+            _direction = (_direction + 3) % 4;
+            _grid[_antX, _antY] = 0;
+        }
+
+        // Move a formiga para frente (com wrap-around nas bordas)
+        switch (_direction)
+        {
+            case 0: _antY = (_antY - 1 + _gridSize) % _gridSize; break; // Norte
+            case 1: _antX = (_antX + 1) % _gridSize; break;             // Leste
+            case 2: _antY = (_antY + 1) % _gridSize; break;             // Sul
+            case 3: _antX = (_antX - 1 + _gridSize) % _gridSize; break; // Oeste
+        }
+
+        _steps++;
+    }
+
+    private async Task DrawFullGrid()
+    {
+        // Envia apenas os dados necessários para o JS desenhar no canvas
+        var flatGrid = new int[_gridSize * _gridSize];
+        Buffer.BlockCopy(_grid, 0, flatGrid, 0, flatGrid.Length * sizeof(int));
+
+        await JS.InvokeVoidAsync("renderLangtonGrid", _canvasRef, flatGrid, _gridSize, _cellSize, _antX, _antY);
+    }
+
+    private async Task Reset()
+    {
+        _isRunning = false;
+        _timer?.Stop();
+        InitializeSimulation();
+        await DrawFullGrid();
+    }
+
+    public void Dispose()
+    {
+        _timer?.Dispose();
+    }
+}

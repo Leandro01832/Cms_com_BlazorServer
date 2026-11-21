@@ -595,13 +595,13 @@ variasPalavras="@variasPalavras" filtros2="@filtros2"  >
         }
 
         filtros2 = await ExecuteDbContextAsync(async (ctx) => await ctx.SubFiltro!
+            .Include(f => f.Portal)
+            .ThenInclude(f => f.Story)
             .Include(f => f.Camada)!
             .Include(f => f.Criterio)!
             .ThenInclude(f => f.Content)
             .Include(f => f.Pagina)!
             .ThenInclude(f => f.Content)
-            .Include(f => f.Portal)
-            .ThenInclude(f => f.Story)
             .Include(f => f.Livro)
             .Where(f => 
             !f.UltimaPasta  && f.Pagina.Count > 0)
@@ -690,9 +690,22 @@ variasPalavras="@variasPalavras" filtros2="@filtros2"  >
         {
             markup = new MarkupString(portal.Html!);
             nomeLivro = "";
-        }        
+        }   
+
+          
+        TourService.OnTourCompleted += HandleTourCompleted;
+        TourService.OnTourCanceled += HandleTourCompleted;
 
         StateHasChanged();
+    }
+
+    private void HandleTourCompleted(ITourService sender, ITour gTour)
+    {
+        // A sobreposição foi removida; podes realizar ações adicionais aqui
+        InvokeAsync(async () =>
+        {
+            await js!.InvokeAsync<object>("sobrepor", "0");
+        });
     }
 
     private async void Acessar(SubFiltro item)
@@ -907,14 +920,27 @@ variasPalavras="@variasPalavras" filtros2="@filtros2"  >
       
     }
 
+      @* private async void HandleTourCompleted(object? gTour) // Ajusta o tipo de gTour se for específico (ex: GuidTour)
+{
+    // A sobreposição foi removida; podes realizar ações adicionais aqui
+    await InvokeAsync(async () =>
+    {
+        await js!.InvokeAsync<object>("sobrepor", "0");
+    });
+} *@
+    
     private async Task StartTour()
     {
+      
         await InvokeAsync(async () =>
         {
             try
             {
+                await js!.InvokeAsync<object>("sobrepor", "50");
                 // Certifique-se de chamar apenas se o componente já renderizou no navegador
                 await TourService.StartTour("FormGuidedTour"); 
+
+               
             }
             catch (JSDisconnectedException ex)
             {
@@ -929,6 +955,7 @@ variasPalavras="@variasPalavras" filtros2="@filtros2"  >
                 // Tratamento para outras exceções de JS Interop
             }           
         });
+              //  await js!.InvokeAsync<object>("sobrepor", "50");
     }
    
 
