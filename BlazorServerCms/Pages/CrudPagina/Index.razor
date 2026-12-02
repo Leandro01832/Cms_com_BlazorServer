@@ -1,4 +1,5 @@
 @page "/crud/pagina/{pagina:int}"
+@using Microsoft.IdentityModel.Tokens
 
 @attribute [Authorize]
 @inject AuthenticationStateProvider AuthenticationStateProvider
@@ -21,7 +22,7 @@ else if (camadas.Length == 0)
 }
 else
 {
-    <div>
+    <div style="margin-left:50px;">
         <a class="btn btn-success" href="pagina/create">Nova pagina</a>
         <input type="checkbox" onchange="@marcar" value="@marcado" /> paginas com filtro
        <select @onchange="selecionar" >
@@ -54,7 +55,7 @@ else
     <input type="number" onchange="@acessarPagina" min="1" />
 
     </div>
-    <div class="legenda-portal" style="background-color: rgb(149, 148, 148);">
+    <div class="legenda-portal" style="background-color: rgb(149, 148, 148); margin-left:50px;">
         <span>legenda</span>
 
         @if(FilterStyles != null)
@@ -70,6 +71,10 @@ else
         }
         
     </div>
+
+    <a onclick="@AtualizarSequencia" style="margin-left:50px;" >Atualizar</a>
+
+    
     <table class="table">
         <thead>
             <tr>
@@ -183,7 +188,7 @@ else
     private List<Content> paginas { get; set; } = new List<Content>();
     private List<Content> selecao { get; set; } = new List<Content>();
 
-        private List<Story> listaStories = new();
+    private List<Story> listaStories = new();
     [Parameter] public int pagina { get; set; } = 1;
     private DemoContextFactory db = new DemoContextFactory();
     private ApplicationDbContext Context;
@@ -193,23 +198,23 @@ else
     private bool UserContent = true;
 
     private Type typeSelecionado = null;
-    
+
     List<SubFiltro> grupos = new List<SubFiltro>();
     List<SubFiltro> lista = new List<SubFiltro>();
     List<Portal> portais = new List<Portal>();
 
     private List<FilterStyle>? FilterStyles = new List<FilterStyle>();
-    
 
-        private List<Type> tipos = null;
 
-        private long? storyId = 2;
-        private long? portalId = 0;
+    private List<Type> tipos = null;
+
+    private long? storyId = 2;
+    private long? portalId = 0;
 
     protected override async Task OnParametersSetAsync()
     {
         await CarregaCamadas(pagina);
-       
+
     }
 
     protected override async Task OnInitializedAsync()
@@ -227,12 +232,12 @@ else
         .ThenInclude(u => u.Livro)
         .FirstAsync(us => us.Id == u.Id);
 
-         camadas = await Context.Content!
-               .Include(p => p.Filtro)!
-               .ThenInclude(f => f.Filtro)
-               .ThenInclude(f => f.Portal)
-                .OrderBy(p => p.Data)
-        .ToArrayAsync();
+        camadas = await Context.Content!
+              .Include(p => p.Filtro)!
+              .ThenInclude(f => f.Filtro)
+              .ThenInclude(f => f.Portal)
+               .OrderBy(p => p.Data)
+       .ToArrayAsync();
 
         lista = await Context.SubFiltro
         .Include(sf => sf.Camada)
@@ -246,32 +251,32 @@ else
         .Include(p => p.Filtro)
         .ToListAsync();
 
-        
+
 
         // 1. Pega o "Assembly" (o seu programa/projeto executável)
-            var assembly = typeof(Content).Assembly;
+        var assembly = typeof(Content).Assembly;
 
-            // 2. Filtra todos os tipos que são subclasses de Animal
-            tipos = assembly.GetTypes()
-               .Where(t => t.IsSubclassOf(typeof(Content)) &&
-               t.Namespace == "business.business.conteudo" &&
-                !t.IsAbstract).ToList();
+        // 2. Filtra todos os tipos que são subclasses de Animal
+        tipos = assembly.GetTypes()
+           .Where(t => t.IsSubclassOf(typeof(Content)) &&
+           t.Namespace == "business.business.conteudo" &&
+            !t.IsAbstract).ToList();
 
-                Type itemParaMover = typeof(Pagina);
-                Type itemParaMover2 = typeof(Chave);
-                Type itemParaMover3 = typeof(ChangeContent);
+        Type itemParaMover = typeof(Pagina);
+        Type itemParaMover2 = typeof(Chave);
+        Type itemParaMover3 = typeof(ChangeContent);
 
-            // 1. Verifica se o item realmente existe na lista
-            if (tipos.Contains(itemParaMover))
-            {
-                // 2. Remove o item de sua posição atual
-                tipos.Remove(itemParaMover);
-                tipos.Remove(itemParaMover2);
-                tipos.Remove(itemParaMover3);
-                
-                // 3. Insere o item na primeira posição (índice 0)
-                tipos.Insert(0, itemParaMover);
-            }
+        // 1. Verifica se o item realmente existe na lista
+        if (tipos.Contains(itemParaMover))
+        {
+            // 2. Remove o item de sua posição atual
+            tipos.Remove(itemParaMover);
+            tipos.Remove(itemParaMover2);
+            tipos.Remove(itemParaMover3);
+
+            // 3. Insere o item na primeira posição (índice 0)
+            tipos.Insert(0, itemParaMover);
+        }
 
     }
 
@@ -286,7 +291,7 @@ else
                 .ToList());
     }
 
-   
+
 
     private async void adicionarFiltro(ChangeEventArgs e, Content pagina)
     {
@@ -309,21 +314,21 @@ else
                     await Context.SaveChangesAsync();
 
                     if(filtro.CamadaId==1) break;
-                   
+
                     filtro = await Context.SubFiltro
                     .FirstOrDefaultAsync(f => f.Id == filtro.FiltroId);
                 }
                 filtro = await Context.SubFiltro
                 .FirstOrDefaultAsync(f => f.Id == filtroId);
-                await AtualizarSequenciaVersiculosAsync(filtro.PortalId);
+                await FazerSequencia(filtro.PortalId);
             }
-                await js!.InvokeAsync<object>("DarAlert",
-                     $"Filtro adicionado com sucesso!!");
-                    navigation.NavigateTo($"/crud/pagina/1");
+            await js!.InvokeAsync<object>("DarAlert",
+                 $"Filtro adicionado com sucesso!!");
+            navigation.NavigateTo($"/crud/pagina/1");
         }
     }
 
-            private async Task marcar(ChangeEventArgs e)
+    private async Task marcar(ChangeEventArgs e)
     {
         marcado = (bool)e.Value;
         paginas.Clear();
@@ -333,7 +338,7 @@ else
                .Where(p => p.Filtro.Count > 0 )              
                  .ToList());
 
-                  navigation.NavigateTo($"/crud/pagina/1"); 
+            navigation.NavigateTo($"/crud/pagina/1"); 
         }
         else
         {
@@ -341,11 +346,11 @@ else
                .Where(p => p.Filtro.Count == 0)               
                  .ToList());
 
-                  navigation.NavigateTo($"/crud/pagina/1"); 
+            navigation.NavigateTo($"/crud/pagina/1"); 
         }
     }
 
-            private async Task selecionar(ChangeEventArgs e)
+    private async Task selecionar(ChangeEventArgs e)
     {
         if (!string.IsNullOrEmpty(e.Value!.ToString()))
         {
@@ -365,89 +370,89 @@ else
                 }
                 else
                 {
-                     paginas.AddRange(camadas
-                    .Where(p => p.Filtro.Count == 0 && p.GetType() == tipo)                    
-                    .ToList());
+                    paginas.AddRange(camadas
+                   .Where(p => p.Filtro.Count == 0 && p.GetType() == tipo)                    
+                   .ToList());
                     navigation.NavigateTo($"/crud/pagina/1"); 
                 }
             }
         }
     }   
 
-            private async Task selecionarCapitulo(ChangeEventArgs e)
+    private async Task selecionarCapitulo(ChangeEventArgs e)
+    {
+        if (!string.IsNullOrEmpty(e.Value!.ToString()) && e.Value!.ToString() != "0")
+        {
+            storyId = long.Parse(e.Value.ToString());
+            paginas.Clear();
+            if(marcado)
             {
-                if (!string.IsNullOrEmpty(e.Value!.ToString()) && e.Value!.ToString() != "0")
+                paginas.AddRange(camadas
+                .Where(p => p.StoryId == storyId &&
+                p.Filtro.Count > 0 &&
+                p.GetType().Name == 
+                Activator.CreateInstance(typeSelecionado).GetType().Name)
+                .OrderBy(p => p.Data)                 
+                .ToList());
+                navigation.NavigateTo($"/crud/pagina/1"); 
+            }
+            else
+            {
+                paginas.AddRange(camadas
+                .Where(p => p.StoryId == storyId &&
+                p.Filtro.Count == 0 &&
+                p.GetType().Name == 
+                Activator.CreateInstance(typeSelecionado).GetType().Name)
+                .OrderBy(p => p.Data)                 
+                .ToList());
+                navigation.NavigateTo($"/crud/pagina/1"); 
+            }
+        }
+        else
+        {
+            paginas = camadas.Take(10).ToList();
+            navigation.NavigateTo($"/crud/pagina/1"); 
+        }
+    }
+
+    private async Task selecionarPortal(ChangeEventArgs e)
+    {
+        grupos.Clear();
+        if(FilterStyles != null)
+            FilterStyles.Clear();
+        if (!string.IsNullOrEmpty(e.Value!.ToString()) && e.Value!.ToString() != "0")
+        {
+            portalId = long.Parse(e.Value.ToString());
+            var gruposFinais = await Context.SubFiltro
+            .Where(pai => !Context.SubFiltro.Any(filho => filho.FiltroId == pai.Id)
+             && pai.PortalId == portalId && pai.LivroId == 1)
+            .ToListAsync();
+
+
+            foreach (var grupo in gruposFinais)
+            {
+                var subFiltro = await Context.SubFiltro
+                .Include(sf => sf.Camada)
+                    .FirstOrDefaultAsync(sf => sf.Id == grupo.FiltroId);
+
+                if (subFiltro != null)
                 {
-                    storyId = long.Parse(e.Value.ToString());
-                    paginas.Clear();
-                    if(marcado)
-                    {
-                        paginas.AddRange(camadas
-                        .Where(p => p.StoryId == storyId &&
-                        p.Filtro.Count > 0 &&
-                        p.GetType().Name == 
-                        Activator.CreateInstance(typeSelecionado).GetType().Name)
-                        .OrderBy(p => p.Data)                 
-                        .ToList());
-                        navigation.NavigateTo($"/crud/pagina/1"); 
-                    }
-                    else
-                    {
-                        paginas.AddRange(camadas
-                        .Where(p => p.StoryId == storyId &&
-                        p.Filtro.Count == 0 &&
-                        p.GetType().Name == 
-                        Activator.CreateInstance(typeSelecionado).GetType().Name)
-                        .OrderBy(p => p.Data)                 
-                        .ToList());
-                        navigation.NavigateTo($"/crud/pagina/1"); 
-                    }
-                }
-                else
-                {
-                    paginas = camadas.Take(10).ToList();
-                    navigation.NavigateTo($"/crud/pagina/1"); 
+                    grupos.Add(subFiltro);
                 }
             }
-   
-        private async Task selecionarPortal(ChangeEventArgs e)
-        {
-                grupos.Clear();
-                if(FilterStyles != null)
-                FilterStyles.Clear();
-                if (!string.IsNullOrEmpty(e.Value!.ToString()) && e.Value!.ToString() != "0")
-                {
-                    portalId = long.Parse(e.Value.ToString());
-                    var gruposFinais = await Context.SubFiltro
-                    .Where(pai => !Context.SubFiltro.Any(filho => filho.FiltroId == pai.Id)
-                     && pai.PortalId == portalId && pai.LivroId == 1)
-                    .ToListAsync();
-                    
+            StateHasChanged();
 
-                    foreach (var grupo in gruposFinais)
-                    {
-                        var subFiltro = await Context.SubFiltro
-                        .Include(sf => sf.Camada)
-                            .FirstOrDefaultAsync(sf => sf.Id == grupo.FiltroId);
-
-                        if (subFiltro != null)
-                        {
-                            grupos.Add(subFiltro);
-                        }
-                    }
-                    StateHasChanged();
-                    
-                }
-       
         }
+
+    }
 
     private void acessarPagina(ChangeEventArgs e)
     {
 
         if (!string.IsNullOrEmpty(e.Value!.ToString()) && e.Value!.ToString() != "0")
-        
+
             navigation.NavigateTo($"/crud/pagina/{e.Value!.ToString()}");
-        
+
         else
             navigation.NavigateTo($"/crud/pagina/1"); 
     }
@@ -467,7 +472,7 @@ else
         {
             await js!.InvokeAsync<object>("DarAlert", $"Só poderá ser incluido apenas um livro para cada segmento ou capitulo");
         }
-        
+
     }
 
     private async void Remover(long Id)
@@ -489,35 +494,45 @@ else
         else return false;
     }
 
-    public async Task AtualizarSequenciaVersiculosAsync(long portalId)
+    private async Task FazerSequencia(long portalId)
     {
-        string sql = $@"
-        WITH ConteudosValidos AS (
-        SELECT DISTINCT
-        c.id AS content_id,
-        MIN(f.CamadaId) AS menor_camada_id,
-        MIN(f.FiltroId) AS menor_filtro_id
-        FROM Filtro f
-        INNER JOIN Content c ON c.id = f.CriterioId
-        INNER JOIN FiltroContent fc ON fc.FiltroId = f.Id
-        WHERE c.Versiculo IS NOT NULL and f.PortalId={portalId}
-        GROUP BY c.id
-        ),
-        SequenciaPerfeita AS (
-            SELECT
-                content_id,
-                ROW_NUMBER() OVER (ORDER BY menor_filtro_id ASC) AS novo_versiculo
-            FROM ConteudosValidos
-        )
-        UPDATE c
-        SET c.Versiculo = s.novo_versiculo
-        FROM Content c
-        INNER JOIN SequenciaPerfeita s ON c.id = s.content_id;";
-     // Executa o comando diretamente no banco através do DbContext
-        await Context.Database.ExecuteSqlRawAsync(sql);
+        var  filtros2 = await  Context.SubFiltro!            
+             .Include(f => f.Portal)
+             .ThenInclude(f => f.Story)
+             .Include(f => f.Criterio)!
+             .ThenInclude(f => f.Content)
+             .Include(f => f.Pagina)!
+             .ThenInclude(f => f.Content)
+             .Where(f => f.PortalId == portalId && f.Pagina.Count > 0)
+             .OrderBy(f => f.CamadaId)
+             .OrderBy(f => f.FiltroId)
+             .ToListAsync();   
+
+        var k = 1;
+        for(var i = 1; i < filtros2.Count; i++)
+        {
+            var content = filtros2[i - 1].Criterio?.Content;
+            var versiculo = content as Chave;
+            
+                versiculo.Versiculo = k;
+                Context.Update(versiculo);
+                await Context.SaveChangesAsync();  
+                k++;              
+            
+        }        
     }
 
+    private async void AtualizarSequencia()
+    {
+        var num = await js.InvokeAsync<string>("prompt",
+                 "Informe o Id do Portal.");
 
+                 var id = long.Parse(num);
+                await FazerSequencia(id);
+
+               await js!.InvokeAsync<object>("DarAlert",
+                 $"Atualização feita com sucesso!!");
+    }
 
     public class FilterStyle
     {

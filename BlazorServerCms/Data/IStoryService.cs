@@ -11,7 +11,7 @@ namespace BlazorServerCms.Data
          int quantDiv, int slideAtual, Livro livro, int? carregando = null) where T : class;       
        
         int CountPagesInFilterAsync(long filtroId, Livro livro, Type type);                
-        bool HasFiltersAsync(long storyId , Livro livro);
+        
         Task<int> GetYouTubeVideoDurationAsync(string videoId);
 
         Task<List<Content>> BuscarConteudoHashtag(List<long> lista);

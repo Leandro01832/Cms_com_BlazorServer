@@ -104,6 +104,19 @@ namespace BlazorCms.Client.Pages
                 .ThenInclude(u => u.HashtagContent)
                 .FirstAsync(us => us.Id == u.Id);
 
+                   foreach(var item in u.Hashtag)
+                    {
+                        if(item.HashtagContent != null)
+                            foreach(var item2 in item.HashtagContent.ToList())
+                            {
+                                if(item2!.Data < DateTime.Now.AddDays(-1))
+                                {
+                                    Context.Remove(item2);
+                                    await Context.SaveChangesAsync();
+                                }
+                            }
+                    }  
+
                 if (Compartilhou != null && Compartilhou != "comp")
                 {
                     var c = Context.Users
@@ -216,9 +229,9 @@ namespace BlazorCms.Client.Pages
                f.Portal!.StoryId == _story.Id && f.PortalId == Portal)
                .ToListAsync();
 
-            UltimasPastas = result
-           .OrderBy(s => s.Criterio != null ? s.FiltroId : // s.FiltroId)           
-           result.Where(f => f.FiltroId == s.FiltroId).LastOrDefault()!.Id)
+             UltimasPastas = result
+           .OrderBy(s => s.CamadaId)
+           .OrderBy(s => s.FiltroId)
            .ToList();
 
 
@@ -238,8 +251,8 @@ namespace BlazorCms.Client.Pages
             .ToListAsync();
 
             listaFiltro = result2
-           .OrderBy(s => s.Criterio != null ? s.FiltroId : //s.FiltroId)
-           result2.Where(f => f.FiltroId == s.FiltroId).LastOrDefault()!.Id)
+           .OrderBy(s => s.CamadaId)
+           .OrderBy(s => s.FiltroId)
             .ToList();
 
 
@@ -331,12 +344,8 @@ namespace BlazorCms.Client.Pages
             if (profile != null && profile.Hashtag.Count > 0)
                 HashtagId = profile.Hashtag.First().Id;
 
-            var portais = await Context.Portal
-            .Where(p => p.StoryId == _story.Id)
-            .ToListAsync();
-            var portal = portais.FirstOrDefault(p => p.Id == listaFiltro.First().PortalId);
-            if(portais.Count > 1)
-            IndicePortal = portais.IndexOf(portal) + 1;
+            
+            
        
         }
 
@@ -364,6 +373,13 @@ namespace BlazorCms.Client.Pages
             // .OrderBy(c => c.Id)
             .Distinct()
             .ToList();
+            if(TipoClass == typeof(Page))
+            contentAdd.AddRange(RepositoryPagina.Conteudo!
+            .Where(c => c.GetType() == typeof(Chave) &&
+             c.Filtro.FirstOrDefault(f => f.FiltroId == Filtro) != null)
+            // .OrderBy(c => c.Id)
+            .Distinct()
+            .ToList());
 
             Model2 = listaFiltro.FirstOrDefault(f => f.Id == Filtro);
 
@@ -541,8 +557,7 @@ namespace BlazorCms.Client.Pages
 
         private async Task renderizarComFiltro()
         {
-            if (condicaoFiltro)
-            {
+            
                // var count = CountPagesInFilterAsync((long)Filtro, livro, TipoClass);
                 quantidadeLista = arrayContent[Ind][Ind2].Length;
                 var m = listaFiltro.FirstOrDefault(f => f.Id == Model2.FiltroId);
@@ -559,7 +574,7 @@ namespace BlazorCms.Client.Pages
                 var q = await marcarIndice(true);
                 if (q == 0) q = 1;
                 slideAtualCriterio = p / q;
-            }
+            
         }
 
         private async Task InicializarRenderizacao()
@@ -576,7 +591,6 @@ namespace BlazorCms.Client.Pages
             ultimaPasta = false;
             cap = RepositoryPagina.stories.First(st => st.Id == _story.Id).Capitulo;
             nameStory = RepositoryPagina.stories.First(st => st.Id == _story.Id).Nome;
-            condicaoFiltro = CountFiltros();
         }
 
         private async Task FinalizarRenderizacao()

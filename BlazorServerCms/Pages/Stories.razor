@@ -218,7 +218,11 @@
                                 <span dir="auto">
                                     <a href="#" onclick="@(() => SelecionarPortal(true) )" >
                                         <span dir="auto">
-                                            <strong>@porta.Nome</strong>
+                                            @if(porta != null)
+                                            {
+                                                <strong>@porta.Nome</strong>
+                                                
+                                            }
                                         </span>
                                     </a>
                                 </span>
@@ -278,8 +282,14 @@
                                                     }
                                                 </div>
                                             </div>
-                                            <p> Cap. @array[i][j].Capitulo</p>
                                         </a>
+                                            <p>
+                                                <a class="btn btn-primary" onclick="@(() => SelecionarCapitulo(array[i][j].Capitulo))" >
+                                                    Selecionar
+                                                 Cap. @array[i][j].Capitulo
+
+                                                </a>
+                                                 </p>
 
 
                                     </h6>
@@ -316,8 +326,14 @@
                                                     }
                                                 </div>
                                             </div>
-                                            <p> Cap. @array[i][j].Capitulo</p>
                                         </a>
+                                            <p>
+                                                <a class="btn btn-primary" onclick="@(() => SelecionarCapitulo(array[i][j].Capitulo))" >
+                                                    Selecionar
+                                                 Cap. @array[i][j].Capitulo
+
+                                                </a>
+                                            </p>
                                     </h6>
                                 </div>
 
@@ -347,7 +363,7 @@
 
 <p>@descricao</p>
 
-<div class="listas" role="tablist"> 
+<div class="listas" role="tablist">  
     <a aria-selected="true"  href="#" onclick="@exibirPublicacao" @onclick:preventDefault  role="tab" tabindex="0">
         <div class="">
             <svg aria-label="" class="x1lliihq x1n2onr6 x5n08af" fill="currentColor" height="12" role="img" viewBox="0 0 24 24" width="12">
@@ -434,7 +450,7 @@
     private ApplicationDbContext Context;
     List<Story> stories = new List<Story>();
     List<Relogio> relogios = new List<Relogio>();
-    List<SubFiltro>? filtros = new List<SubFiltro>();
+        
     List<Portal>? portais = new List<Portal>();
     List<UserModel>? seguidores = new List<UserModel>();
     List<UserModel>? seguindo = new List<UserModel>();
@@ -463,7 +479,7 @@
     private string Html = "";
     private string descricao = "";
 
-    private int cap = 0;
+    private int cap = 1;
     private int interacao = 0;
     private int somenteUmSemCriterio = 0;
 
@@ -487,7 +503,7 @@
         if (firstRender)
         {
             publicacoes = await buscarPublicacoes(0);
-            repositoryPagina!.QuantDiv = await repositoryPagina.marcarIndice(false, js);
+           repositoryPagina!.QuantDiv = await repositoryPagina.marcarIndice(false, js);
             repositoryPagina!.QuantDivCriterio = await repositoryPagina.marcarIndice(true, js);
 
             try
@@ -555,24 +571,7 @@
                 array[i].AddRange(lista.Skip(itens * i).Take(itens).ToList());
             }
 
-        }
-
-
-        filtros = await Context.SubFiltro!
-        .Include(f => f.Portal)!
-        .ThenInclude(f => f.Story)
-        .Include(f => f.Camada)!
-        .Include(f => f.Camada)!
-        .Include(f => f.Criterio)!
-        .ThenInclude(f => f.Content)
-        .Include(f => f.Pagina)!
-        .ThenInclude(f => f.Content)
-        .Include(f => f.Livro)
-        .Where(f =>             
-        !f.UltimaPasta &&
-        f.CriterioId != null && f.Pagina.Count > 0)
-        .OrderBy(f => f.Portal!.Story!.Capitulo)
-        .ToListAsync();
+        }        
 
         portais = await Context.Portal!
         .OrderBy(p => p.Id)
@@ -580,31 +579,14 @@
 
         usermodel = await Context.Users!
         .Include(u => u.UserProfile)!
-        .Include(u => u.Hashtag)!
-        .ThenInclude(u => u.HashtagContent)!
-        .Include(u => u.Relogio)!
-        .ThenInclude(u => u.Content)!
          .Include(u => u.Relogio)!
         .ThenInclude(u => u.SubFiltro)!
         .ThenInclude(u => u.Portal)!
         .ThenInclude(u => u.Story)!
         .Include(u => u.Livro)!
         .ThenInclude(u => u.Livro)!
-        .ThenInclude(u => u.Filtro)!
         .FirstOrDefaultAsync(u => u.UserName == user);
-
-        foreach(var item in usermodel.Hashtag)
-        {
-            if(item.HashtagContent != null)
-                foreach(var item2 in item.HashtagContent.ToList())
-                {
-                    if(item2!.Data < DateTime.Now.AddDays(-1))
-                    {
-                        Context.Remove(item2);
-                        await Context.SaveChangesAsync();
-                    }
-                }
-        } 
+      
 
         seguidores = await Context.Users
        .Include(u => u.Followers)
@@ -618,18 +600,16 @@
         .SelectMany(u => u.Following.Select(f => f.Target)) // Pega o 'Target' (quem foi seguido)
         .ToListAsync();
 
-        relogios = usermodel.Relogio
-        .OrderByDescending(r => r.Data)
-        .Take(usermodel.Decorar)
-        .ToList();
-        relogios = relogios.OrderBy(r => r.SubFiltro.Portal!.Story!.Capitulo).ToList();
+        relogios = usermodel.Relogio.ToList();
 
         SelecionarPortal(false);
 
-        Pensamento = "( " ;
-        foreach(var r in relogios)
+        Pensamento = "( " + " | cap. " + cap + "| ";
+        foreach(var r in relogios.Where(r => 
+        r.SubFiltro.Portal!.Story!.Capitulo == cap).OrderByDescending(r => r.Data)
+        .Take(usermodel.Decorar).ToList())
         {            
-            Pensamento +=  retornarVersoComCriterio(r.SubFiltro) ;
+            Pensamento +=  retornarVersoComCriterio(r.SubFiltro);
             if(relogios.IndexOf(r) == relogios.Count - 1)             
                 Pensamento += " ";
             else
@@ -666,8 +646,6 @@
         if (!isCurrentPlayerProfile && usuario != null 
         && usuario.Identity!.IsAuthenticated)
             isFollowing = await IsFollowingAsync(u.Id, usermodel.Id);
-
-
 
     }  
 
@@ -782,11 +760,11 @@
             string prompted = await js.InvokeAsync<string>("prompt",
                  "Informe os versiculos para marcar.");
             var filtros = await Context.SubFiltro!
-             .OrderBy(f => f.Id)
              .Include(f => f.Criterio)!
              .Include(f => f.Pagina)!
              .ThenInclude(f => f.Content)
              .Where(f => f.LivroId == livro.Livro.Id)
+             .OrderBy(f => f.Id)
              .ToListAsync();
 
             if (prompted.Contains(","))
@@ -834,10 +812,10 @@
                                 var teste = l.FirstOrDefault(c => c.Id == contentRel.Id);
                                 itemConteudo = l.IndexOf(teste) + 1;
                             }
-                        }                       
+                        }                                 
 
                         if(fil != null && contentRel != null)                        
-                            url = $"/renderizar/{contentRel!.GetType().Name.ToLower()}/{livro.Livro.Nome}/{str.Capitulo}/{item}/{itemConteudo}/{porta.Id}/{user}";
+                            url = $"/renderizar/{contentRel.GetType().Name.ToLower()}/{livro.Livro.Nome}/{str.Capitulo}/{item}/{itemConteudo}/{porta.Id}/{user}";
 
 
                         if(url != null)
@@ -907,10 +885,12 @@
 
                 if( contentRel != null)
                 {
+                    
+
                     if(!semCriterio)
-                        url = $"/renderizar/{contentRel!.GetType().Name.ToLower()}/{livro.Livro.Nome}/{str.Capitulo}/{versiculo}/{itemConteudo}/{porta.Id}/{user}";    
+                        url = $"/renderizar/{contentRel.GetType().Name.ToLower()}/{livro.Livro.Nome}/{str.Capitulo}/{versiculo}/{itemConteudo}/{porta.Id}/{user}";    
                     else               
-                        url = $"/renderizar/{contentRel!.GetType().Name.ToLower() + rel.SubFiltroId}/{livro.Livro.Nome}/{str.Capitulo}/{versiculo}/0/{porta.Id}/{user}";    
+                        url = $"/renderizar/{contentRel.GetType().Name.ToLower() + rel.SubFiltroId}/{livro.Livro.Nome}/{str.Capitulo}/{versiculo}/0/{porta.Id}/{user}";    
                 }
                 else
                 {
@@ -945,18 +925,16 @@
 
     private string retornarVersoComCriterio(SubFiltro c)
     {
-        string capitulo = "";
-        if(cap != c.Portal!.Story!.Capitulo)
-        {
-            capitulo = "|cap. " + c.Portal!.Story.Capitulo + "| ";
-            cap = c.Portal!.Story.Capitulo; 
-
-        }
+        
         var nome = c.Nome;
-        var f = filtros
+        var f = Context.SubFiltro
+        .Include(f => f.Criterio)!
+        .ThenInclude(f => f.Content)
         .FirstOrDefault(f => f.FiltroId == c.Id);
         if (f == null)
         {
+            if(c == null)
+               return "";
             if(c.Criterio != null)
             {
                 f = Context.SubFiltro
@@ -965,85 +943,29 @@
                 .FirstOrDefault(s => s.FiltroId == c.Id);
 
                 if(interacao >= 2)
-                    return capitulo + nome + " - " + retornarVerso(f.Criterio.Content!) + "\n";
+                    return  nome + " - " + retornarVerso(f.Criterio.Content!) + "\n";
                 else
-                    return capitulo + nome + " - " + retornarVerso(f.Criterio.Content!);
+                    return  nome + " - " + retornarVerso(f.Criterio.Content!);
 
             }
-            try
-            {
-
-                if(c == null)
-                    return "";
-                else if(c.Criterio == null)
-                {
-                    somenteUmSemCriterio++;
-                    var  fil = Context.SubFiltro
-                 .Include(s => s.Criterio)
-                 .ThenInclude(s => s.Content)
-                 .FirstOrDefault(s => s.Id == c.ComCriterio);
-                    f = Context.SubFiltro
-                    .Include(s => s.Criterio)
-                    .ThenInclude(s => s.Content)
-                    .FirstOrDefault(s => s.FiltroId == fil.Id);
-                    if(somenteUmSemCriterio == 1)
-                    {
-                        if(interacao >= 2)
-                            return capitulo + nome + " /s - " + retornarVerso(f.Criterio.Content!) + "\n";
-                        else
-                            return capitulo + nome + " /s - " + retornarVerso(f.Criterio.Content!);
-                    }
-                    else if(interacao >= 2)
-                        return "\n";
-                    else
-                        return "";
-
-                }
-            }
-            catch(Exception ex)
-            {
-                return "";
-            }
-
-            return ""; 
-
+            return "";
         } 
         else
-        {
-            if(c.Criterio == null){
-                f = Context.SubFiltro
-                    .Include(s => s.Criterio)
-                    .ThenInclude(s => s.Content)
-                    .FirstOrDefault(s => s.Id == c.ComCriterio); 
-            }
+        {            
             var retorno = retornarVerso(f.Criterio.Content!);
             if(interacao >= 2)
-                return capitulo + nome + $" - " + retornarVerso(f.Criterio.Content!) + "\n";
+                return  nome + $" - " + retorno + "\n";
             else
-                return capitulo + nome + $" - " + retornarVerso(f.Criterio.Content!);
+                return  nome + $" - " + retorno;
         }
 
         interacao++;
         if(interacao >= 2)
             interacao = 0;
 
-
     }
 
-    private int retornarPosicaoVerso(Filtro filtro, int versiculo)
-    {
-        var fil = Context.Filtro!
-            .Include(f => f.Pagina)!
-            .ThenInclude(p => p.Content)
-            .FirstOrDefault(f => f.Id == filtro.Id);
-
-        FiltroContent? pagina = fil!.Pagina!.FirstOrDefault(p => p.Content is Pagina && ((Pagina)p.Content!).Versiculo == versiculo);
-        if (pagina != null)
-        {
-            return filtro.Pagina!.IndexOf(pagina) + 1;
-        }
-        return 0;
-    } 
+   
 
     /// <summary>
     /// Alterna o estado de seguir/deixar de seguir entre dois usuários.
@@ -1155,28 +1077,28 @@
     {
         string prompted = "";
         if(alterar)
-        prompted = await js.InvokeAsync<string>("prompt",
-                 "Informe o portal.");
-       
+            prompted = await js.InvokeAsync<string>("prompt",
+                     "Informe o portal.");
+
         try
         {
             int portal = 0;
             if(alterar)
-            portal = int.Parse(prompted);
+                portal = int.Parse(prompted);
             var portais = usermodel.UserProfile
             .OrderBy(u => u.Id)
             .ToList();
 
             if(alterar)
-            porta = await Context.Portal
-            .Include(p => p.Story) 
-            .FirstOrDefaultAsync(p => p.Id == portais[(int)portal].PortalId);
+                porta = await Context.Portal
+                .Include(p => p.Story) 
+                .FirstOrDefaultAsync(p => p.Id == portais[(int)portal].PortalId);
             else
-            porta = await Context.Portal
-        .Include(p => p.Story) 
-        .FirstOrDefaultAsync(p => p.Id == portais.First(p => p.Ativo).Id)!;
+                porta = await Context.Portal
+            .Include(p => p.Story) 
+            .FirstOrDefaultAsync(p => p.Id == portais.First(p => p.Ativo).Id)!;
 
-             Pensamento = "( " ;
+            Pensamento = "( " ;
             foreach(var r in relogios)
             {            
                 Pensamento +=  retornarVersoComCriterio(r.SubFiltro) ;
@@ -1205,8 +1127,27 @@
         }
         catch(Exception ex)
         {
-            
+
         }
+    }
+
+    private async void SelecionarCapitulo(int capitulo)
+    {
+        cap = capitulo;        
+
+         Pensamento = "( " + "|cap. " + cap + "| ";
+        foreach(var r in relogios.Where(r => 
+        r.SubFiltro.Portal!.Story!.Capitulo == cap).OrderByDescending(r => r.Data)
+        .Take(usermodel.Decorar).ToList())
+        {            
+            Pensamento +=  retornarVersoComCriterio(r.SubFiltro) ;
+            if(relogios.IndexOf(r) == relogios.Count - 1)             
+                Pensamento += " ";
+            else
+                Pensamento += ", ";             
+        }         
+        Pensamento += ")" ;
+        
     }
 
 }

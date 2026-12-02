@@ -1,15 +1,21 @@
 @inject NavigationManager navigation
 @inject RepositoryPagina repository
 
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
+
+@inject AuthenticationStateProvider? AuthenticationStateProvider 
+
 @inject IJSRuntime js
+
+@inject UserManager<UserModel> userManager
 
 
 @using Mscc.GenerativeAI;
 @using Mscc.GenerativeAI.Types;
 
-<div class="filter-group">
+<div class="filter-group" style="position: absolute; top: @(top)px; left: @(left)px; z-index: 1; background-color: white; padding: 2px;">
   
-    <input type="text" class="form-control" 
+    <input type="text" class="form-control" style="width: @(width)px;" 
        placeholder="Pesquisar ou marcar..."
        @bind="Value"
        @bind:event="oninput"
@@ -19,29 +25,133 @@
         @if(exibir)
         {
            <img src="/Loading.gif" width="50" alt="carregando" />
-
         }
+
+        @if (filtros!.Count > 0)
+{
+    <div class="filtros">
+
+        @if(variasPalavras)
+        {        
+                <p style="text-align: center;"> 
+                <strong> 
+                   @filtros.First().Livro?.Nome
+                 - Cap. @filtros.First().Portal?.Story?.Capitulo 
+                 - @Query
+                 </strong> 
+                 </p>
+
+                <p>
+                    @foreach (var item in filtros!)
+                    {
+                        <a href="#"  onclick="@(() => Acessar(item))" @onclick:preventDefault >
+                            <span title="Acessar @(item.Nome)">
+                                - Versículo @(retornarVersoComCriterio(item)), 
+                            </span>
+
+                        </a>
+                    }
+                </p>
+                 <p> 
+                    <a onclick="@compartilhar">
+                         <strong>compartilhar</strong>
+                    </a>
+                </p>
+                <br/>
+                <p>
+                    <a onclick="@anotar">
+                         <img src="/anotar.gif" style="width:50px; margin:5px;" />
+                          <strong>Anotar...</strong>  
+                    </a>
+                </p>
+        }
+        else
+        {
+
+                  <p style="text-align: center;"> <strong>Livro - capitulo - verso</strong> </p>
+
+            <hr />
+
+            @foreach (var item in filtros!)
+            {
+                var i =  Context.SubFiltro
+                .Include(s => s.Portal)
+                .ThenInclude(s => s.Story)
+                .FirstOrDefault(s => s.Id == item.Id);
+                <p>
+                    <a href="#"  onclick="@(() => Acessar(item))" @onclick:preventDefault >
+
+                        @if (item.Livro != null)
+                        {
+                            <span> @item.Livro.Nome - </span>
+                        }
+                        else
+                        {
+                            <span>Instagleo - </span>
+                        }
+                        <span> Cap. @i.Portal!.Story!.Capitulo - </span>
+                        <span> ( @item.Nome ) Versículo @(retornarVersoComCriterio(item))</span>
+
+                    </a>
+                </p>
+            }
+        }
+                <br/>
+                <div class="Hashtags">
+                    <p>
+                        @foreach(var item in hashTagContents.Select(h => h.Hashtag.Name).ToList())
+                        {
+                            <span style="margin-right:5px; font-size:small; color:blue;">
+                                #@(item)
+                            </span>
+                            @foreach(var item2 in hashTagContents.Where(h => h.Hashtag.Name == item))
+                            {
+                                <span>
+                                  Item  @(buscarItem(item2.ContentId))
+                                </span>
+                            }
+                        }
+                    </p>
+
+                </div>
+                <br/>
+               
+        
+      
+    </div>
+}
 
 
            
 </div> 
 
-
-
 @code {
 
-    [Parameter] public string Value { get; set; }
+    public string? Value { get; set; }
 
-    List<SubFiltro> filtros = new List<SubFiltro>();
     private bool exibir = false;
 
     private string UltimoTermoEnviado { get; set; } = "";
 
+    private string Query  = "";
+
     [Parameter]public bool variasPalavras { get; set; }
+
+    [Parameter]public long? Portal { get; set; }
+    [Parameter]public int top { get; set; }
+    [Parameter]public int left { get; set; }
+    [Parameter]public int width { get; set; }
+
+    [Parameter]public List<SubFiltro> filtros { get; set; } 
     [Parameter]public List<SubFiltro> filtros2 { get; set; }
 
     [Parameter] public EventCallback<string> OnSearch { get; set; }
 
+    private List<SubFiltro>? ultimasPastas = new List<SubFiltro>();
+
+    private Filtro itemFiltro = null;
+
+    List<HashtagContent> hashTagContents = new List<HashtagContent>();
     private DemoContextFactory db = new DemoContextFactory();
 
     private ApplicationDbContext Context;
@@ -50,18 +160,63 @@
 
     HashSet<string> stopWords = null;
 
+    protected override async Task OnParametersSetAsync()
+    {
+        if(Portal != null)
+        {
+            filtros2 = await ExecuteDbContextAsync(async (ctx) => 
+            await ctx.SubFiltro!           
+            .Include(f => f.Criterio)!
+            .ThenInclude(f => f.Content)
+            .Include(f => f.Pagina)!
+            .ThenInclude(f => f.Content)
+            .Where(f => f.PortalId == Portal && f.Pagina.Count > 0)
+            .OrderBy(f => f.CamadaId)
+            .OrderBy(f => f.FiltroId)
+            .ToListAsync());
+
+            ultimasPastas = filtros2
+            .Where(f => f.UltimaPasta)
+            .ToList();
+        } 
+        else     
+        {
+            filtros2 = await ExecuteDbContextAsync(async (ctx) => await ctx.SubFiltro!            
+            .Include(f => f.Portal)
+            .ThenInclude(f => f.Story)
+            .Include(f => f.Camada)!
+            .Include(f => f.Criterio)!
+            .ThenInclude(f => f.Content)
+            .Include(f => f.Pagina)!
+            .ThenInclude(f => f.Content)
+            .Include(f => f.Livro)
+            .Where(f => f.PortalId == 2 && f.Pagina.Count > 0)
+            .ToListAsync());
+
+            ultimasPastas = filtros2
+            .Where(f => f.UltimaPasta)
+            .ToList();
+        }   
+    }
+
     protected override async  Task  OnInitializedAsync()
     {
         Context = db.CreateDbContext(null);       
 
         stopWords = new HashSet<string>(StringComparer.OrdinalIgnoreCase) 
-    { 
-        "de", "do", "da", "dos", "das", "em", "no", "na", "nos", "nas", 
-        "com", "por", "para", "um", "uma", "os", "as", "o", "a", "e" 
-    };
+        { 
+            "de", "do", "da", "dos", "das", "em", "no", "na", "nos", "nas", 
+            "com", "por", "para", "um", "uma", "os", "as", "o", "a", "e" 
+        };
 
-
+       
     }
+
+     private async Task<T> ExecuteDbContextAsync<T>(Func<ApplicationDbContext, Task<T>> action)
+{
+    using var context = await DbFactory.CreateDbContextAsync();
+    return await action(context);
+}
 
     private async Task OnInputChanged(KeyboardEventArgs e)
     {
@@ -69,6 +224,7 @@
         exibir = true;
         if (e.Key == "Enter")
         {
+            Query = Value.Trim();
             // 1. Limpeza: Remove espaços extras (ex: "Baleia     " vira "Baleia")
             var termoLimpo = Value.Trim();
 
@@ -164,13 +320,18 @@
         exibir = false;
     }
 
-    // Provavelmente seu código está assim:
-
-
     private async Task OnInputChanged(ChangeEventArgs e)
     {
         variasPalavras = false;
         var value = e.Value.ToString();
+        Query = e.Value.ToString()!;
+
+        if(ultimasPastas.Count == 0)
+        {
+             ultimasPastas = filtros2
+            .Where(f => f.UltimaPasta)
+            .ToList();
+        }
 
         if(value.Count() >= UltimoTermoEnviado.Count() + 4 ||
         value.Count() <= UltimoTermoEnviado.Count() - 4)
@@ -363,4 +524,232 @@
         return pag.Versiculo;
     }
    
+     private async void Acessar(SubFiltro item)
+    {        
+
+        if(!Query.Contains("#"))
+        {
+            string comp = "";
+            string url = "";
+            var itemContent = 1;
+            var str = await ExecuteDbContextAsync(async (ctx) => 
+             ctx.Story!.First(s => s.Id == item.Portal!.StoryId));
+           var count = repository.random.Next(1, item.Pagina
+                .Select(p => p.Content).Where(c => c.GetType() == typeof(Page)).Count());
+
+            if(item.CriterioId != null)
+            {
+                Chave ch = null;
+                
+                itemContent = repository.random.Next(1, count);
+
+                var fil = filtros2!
+                .FirstOrDefault(f => f.FiltroId == item.Id); 
+                if(fil != null)        
+                    ch = (Chave)fil.Criterio.Content!;
+                else
+                {
+                    var f = await ExecuteDbContextAsync(async (ctx) =>  ctx.SubFiltro
+                    .Include(s => s.Criterio)
+                    .ThenInclude(s => s.Content)
+                    .FirstOrDefault(s => s.FiltroId == item.Id));
+                    ch = (Chave)f.Criterio.Content!;
+                }
+
+                if(item.Livro == null && ch != null)
+                    url = $"/renderizar/page/{str.Capitulo}/{ch.Versiculo}/{itemContent}/{item.PortalId}/{comp}";
+                else
+                url = $"/renderizar/page/{item.Livro!.Nome}/{str.Capitulo}/{ch.Versiculo}/{itemContent}/{item.PortalId}/{comp}";
+
+                    if(!string.IsNullOrEmpty(url))
+                    await js!.InvokeAsync<object>("AcessarSites", $"{url}");
+
+            }
+            else
+            {
+                Chave ch = null;
+                var fil = filtros2!
+                .FirstOrDefault(f => f.FiltroId == item.Id); 
+                if(fil != null)        
+                    ch = (Chave)fil.Criterio.Content!;
+                else
+                {
+                    var fil2 = await ExecuteDbContextAsync(async (ctx) =>  ctx.SubFiltro
+                    .Include(s => s.Criterio)
+                    .ThenInclude(s => s.Content)
+                    .FirstOrDefault(s => s.Id == item.ComCriterio));
+                    var f = await ExecuteDbContextAsync(async (ctx) =>  ctx.SubFiltro
+                    .Include(s => s.Criterio)
+                    .ThenInclude(s => s.Content)
+                    .FirstOrDefault(s => s.FiltroId == fil2.Id));
+                    ch = (Chave)f.Criterio.Content!;
+                }
+                 if(item.Livro == null && ch != null)
+                    url = $"/renderizar/page{item.Id}/{str.Capitulo}/{ch.Versiculo}/0/{item.PortalId}/{comp}";
+                else
+                url = $"/renderizar/page{item.Id}/{item.Livro!.Nome}/{str.Capitulo}/{ch.Versiculo}/0/{item.PortalId}/{comp}";
+
+                    if(!string.IsNullOrEmpty(url))
+                    await js!.InvokeAsync<object>("AcessarSites", $"{url}");
+            }
+            
+        }
+
+        else
+        {
+            itemFiltro = item;
+            var termos = maisCriterio(Query, filtros2);
+            hashTagContents.Clear();
+            
+            foreach(var item2 in item.Pagina)
+            {
+                var hashTagContent = await ExecuteDbContextAsync(async (ctx) => await ctx.HashtagContent
+                .Include(h => h.Hashtag)
+                .FirstOrDefaultAsync(c => c.ContentId == item2.ContentId && 
+                termos.Any(t => c.Hashtag.Name.Contains(t))));
+                if(hashTagContent != null)                
+                    hashTagContents.Add(hashTagContent);
+                
+            }
+            var hashTags = hashTagContents.Select(h => h.Hashtag.Name).ToList();
+            
+        }
+    }
+
+     public List<string> maisCriterio(string query, List<SubFiltro>? filtros2)
+    {
+        if (string.IsNullOrWhiteSpace(query)) return new List<string>();    
+
+        var termosEncontrados = new List<string>();
+        
+        // 2. Dividimos a query por espaços e removemos entradas vazias
+        var palavrasUsuario = query.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+
+        var termos = new List<string>();
+        foreach(var item in termosValidos)
+        termos.Add(item.ToLower());
+
+        // 3. Verificamos cada palavra (ou combinações)
+        foreach (var palavra in palavrasUsuario)
+        {
+            var p = palavra.Replace(",", "").ToLower();
+            if (!stopWords.Contains(p) && termos.Contains(p))
+            {
+                termosEncontrados.Add(p);
+            }
+        }
+
+        return termosEncontrados.Distinct().ToList();
+    }
+
+     private string buscarItem(long contentId)
+    {
+        var result = itemFiltro.Pagina.OrderBy(p => p.ContentId)
+        .FirstOrDefault(p => p.ContentId == contentId);
+        var indice = itemFiltro.Pagina.OrderBy(p => p.ContentId).ToList().IndexOf(result) + 1;
+
+            return indice.ToString();
+    }
+
+    private int retornarVersoComCriterio(SubFiltro c)
+    {
+        var f = filtros2
+        .FirstOrDefault(f => f.FiltroId == c.Id);
+        if (f == null)
+        {
+            if(c.Criterio != null)
+            {
+                f =  ultimasPastas
+                .FirstOrDefault(s => s.FiltroId == c.Id);
+                return retornarVerso(f.Criterio.Content!);
+            }
+            try
+            {
+
+                if(c == null)
+                    return 0;
+                else if(c.Criterio == null)
+                {
+                    var  fil =  filtros2
+                .FirstOrDefault(s => s.Id == c.ComCriterio);
+                    f =  filtros2
+                .FirstOrDefault(s => s.FiltroId == fil.Id);
+                    return retornarVerso(f.Criterio.Content!);
+
+                }
+            }
+            catch(Exception ex)
+            {
+                return 0;
+            }
+
+            return 0; 
+
+        } 
+        else
+        {
+            if(c.Criterio == null){
+                f =  filtros2
+                    .FirstOrDefault(s => s.Id == c.ComCriterio); 
+            }
+            var retorno = retornarVerso(f.Criterio.Content!);
+            return retorno;
+        }
+    }
+
+     private async void compartilhar()
+    {
+        var authState = await AuthenticationStateProvider
+        .GetAuthenticationStateAsync();
+        var user = authState.User;
+        if (user.Identity!.IsAuthenticated)
+        {
+            var result = "";
+            foreach(var item in filtros)            
+                result += retornarVerso(item.Criterio.Content!).ToString() + ", ";
+
+            var usuario = await userManager.GetUserAsync(user);
+            usuario.Compartilhar = $"({Query} - {string.Join(",", result)})";
+            await userManager.UpdateAsync(usuario);             
+            await js.InvokeVoidAsync("alert", "Compartilhado com sucesso!");
+
+        }
+    }
+
+
+    private async Task anotar()
+{
+    var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+    var user = authState.User;
+
+    if (user.Identity?.IsAuthenticated == true)
+    {
+        await ExecuteDbContextAsync(async ctx =>
+        {
+            var anotacao = new Anotacao
+            {
+                UserModelId = userManager.GetUserId(user),
+                Query = Query,
+                Capitulo = filtros.FirstOrDefault()?.Portal!.Story?.Capitulo ?? 0,
+                LivroId = filtros.FirstOrDefault()?.LivroId,
+                DataCriacao = DateTime.Now
+            };
+
+            await ctx.Anotacao.AddAsync(anotacao);
+
+            foreach (var item in filtros)
+            {
+                anotacao.FazerAnotacao(item);
+            }
+
+            await ctx.SaveChangesAsync();
+            return true;
+        });
+
+        await js.InvokeVoidAsync("alert", "Anotação criada com sucesso!");
+    }
+}
+   
+    
+
 }

@@ -162,7 +162,7 @@ namespace BlazorCms.Client.Pages
         public bool HashTag { get; set; } = false;
         public bool AlterouCamada { get; set; }
 
-        protected int? IndicePortal = null;
+        
         protected bool carregandoStreaming = true;
 
         protected int QuantDiv
@@ -174,7 +174,7 @@ namespace BlazorCms.Client.Pages
             }
         }
 
-        protected string contentCSS = "";
+        protected string contentCSS = ""; 
         protected bool larg = false;
         protected int QuantDivCriterio
         {
@@ -414,7 +414,7 @@ namespace BlazorCms.Client.Pages
         protected int quantidadeLista { get; set; } = 0;
         protected int quantidadeFiltro { get; set; } = 0;
         protected bool ultimaPasta { get; set; }
-        protected bool condicaoFiltro { get; set; } = false;
+        
 
         private async Task<string> setarHtml(Content c)
         {

@@ -16,6 +16,8 @@ namespace BlazorServerCms.servicos
     public class RepositoryPagina 
     {
 
+        
+
         public IConfiguration Configuration { get; }
         public  HttpClient Http { get; }
 

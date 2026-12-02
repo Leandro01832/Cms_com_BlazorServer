@@ -690,15 +690,9 @@ namespace BlazorCms.Client.Pages
       
         #region AcessoStoryService
 
-         private bool CountFiltros()
-        {
-            return HasFiltersAsync((long)capitulo!, livro);
-        }
+        
 
-        public bool HasFiltersAsync(long storyId, Livro livro)
-        {
-            return storyService.HasFiltersAsync(storyId, livro);
-        }
+        
 
         private async Task<int> GetYouTubeVideo(string id_video)
         {
@@ -841,9 +835,7 @@ namespace BlazorCms.Client.Pages
                 l = (List<FiltroContent>)((dynamic)task).Result;
             }
 
-            lista.AddRange(l.Select(li => li.Content)
-            .Where(c => c.GetType() == t)
-            .ToList()!);
+            lista.AddRange(l.Select(li => li.Content).ToList()!);
 
             contentAdd.AddRange(lista);
 
@@ -852,8 +844,16 @@ namespace BlazorCms.Client.Pages
             if (Model2.Embaralhar)
                 lista = repositoryPagina.embaralhar(lista).ToList();
            
-            var value = Model2.Pagina.Where(p => p.Content.GetType() == t)
-            .Select(p => p.Content).ToList()[ind3 - 1];
+            Content? value = null;
+            var resultlist = Model2.Pagina.Where(p => p.Content.GetType() == t)
+            .Select(p => p.Content).ToList();
+            if(resultlist.Count == 0)
+            resultlist = Model2.Pagina.Where(p => p.Content.GetType() == typeof(Chave))
+            .Select(p => p.Content).ToList();
+            value = resultlist[ind3 - 1];
+
+
+            
 
             if (TipoClass != typeof(Baralho))
                 for (var i = 0; i < lista.Count; i++)

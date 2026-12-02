@@ -28,7 +28,7 @@ namespace BlazorServerCms.Data
          int slideAtual, Livro livro, int? carregando = null) where T : class
         {
             Context = db.CreateDbContext(null);
-            List<FiltroContent> conteudos;
+            List<FiltroContent> conteudos = null;
            
                 int carregar = 0;
                 if (carregando != null && carregando != 0)
@@ -96,8 +96,8 @@ namespace BlazorServerCms.Data
                 c.Content is T && c.Content.Titulo == "Ao Vivo" &&
                 c.Content.LivroId == (livro != null ? livro.Id : null))
                 .Skip(quantDiv * slideAtual).Take(quantDiv * carregar)
-                .ToListAsync();      
-                else             
+                .ToListAsync();                                 
+                else if (typeof(T) == typeof(Page))  
                 conteudos = await Context!.FiltroContent!.OrderBy(p => p.ContentId)
                 .Include(c => c.Filtro)
                 .Include(c => c.Content)
@@ -105,7 +105,10 @@ namespace BlazorServerCms.Data
                 .Include(c => c.Content)
                 .ThenInclude(c => c.Comentario)
                 .Where(c => c.FiltroId == filtroId &&
-                c.Content is T && 
+                c.Content is Page && 
+                c.Content.LivroId == (livro != null ? livro.Id : null) ||
+                c.FiltroId == filtroId &&
+                c.Content is Chave && 
                 c.Content.LivroId == (livro != null ? livro.Id : null))
                 .Skip(quantDiv * slideAtual).Take(quantDiv * carregar)
                 .ToListAsync();     
@@ -147,34 +150,7 @@ namespace BlazorServerCms.Data
             return calculo;
         }
 
-        public bool HasFiltersAsync(long storyId, Livro livro)
-        {
-            var str = RepositoryPagina.stories.Skip(1).ToList()[(int)storyId -1];
-            var _TotalRegistros = 0;
-            try
-            {
-                using (var con = new SqlConnection(ApplicationDbContext._connectionString))
-                {
-                    SqlCommand cmd = null;
-                    if(livro == null)
-                    cmd = new SqlCommand($"SELECT COUNT(*) FROM Filtro as P  where P.StoryId={str.Id} and p.LivroId is null", con);
-                    else
-                    cmd = new SqlCommand($"SELECT COUNT(*) FROM Filtro as P  where P.StoryId={str.Id} and p.LivroId={livro.Id}", con);
-                    con.Open();
-                    _TotalRegistros = int.Parse(cmd.ExecuteScalar().ToString());
-                    con.Close();
-                }
-            }
-            catch (Exception)
-            {
-                _TotalRegistros = 0;
-            }
-            if (_TotalRegistros > 0)
-                return true;
-            else
-                return false;
-        }
-        
+      
         public int CountPagesInFilterAsync(long filtroId, Livro livro, Type type)
         {
             var _TotalRegistros = 0;
@@ -183,16 +159,34 @@ namespace BlazorServerCms.Data
                 using (var con = new SqlConnection(ApplicationDbContext._connectionString))
                 {
                     SqlCommand cmd = null;
-                    if(livro == null)
-                    cmd = new SqlCommand($"SELECT COUNT(*) FROM FiltroContent as FC " +
-                             " inner join Content as C on FC.ContentId=C.Id where " +
-                            $" FC.FiltroId={filtroId} and C.Discriminator='{type.Name}' and C.LivroId is null "
-                             , con);
-                    else
+                    if(type != typeof(Page))
+                    {
+                        if(livro == null)
                         cmd = new SqlCommand($"SELECT COUNT(*) FROM FiltroContent as FC " +
-                             " inner join Content as C on FC.ContentId=C.Id where " +
-                            $" FC.FiltroId={filtroId} and C.Discriminator='{type.Name}' and C.LivroId={livro.Id} "
-                        , con);
+                                " inner join Content as C on FC.ContentId=C.Id where " +
+                                $" FC.FiltroId={filtroId} and C.Discriminator='{type.Name}' and C.LivroId is null " 
+                                , con);
+                        else
+                            cmd = new SqlCommand($"SELECT COUNT(*) FROM FiltroContent as FC " +
+                                " inner join Content as C on FC.ContentId=C.Id where " +
+                                $" FC.FiltroId={filtroId} and C.Discriminator='{type.Name}' and C.LivroId={livro.Id} "
+                            , con);                        
+                    }
+                    else
+                    {
+                        if(livro == null)
+                        cmd = new SqlCommand($"SELECT COUNT(*) FROM FiltroContent as FC " +
+                                " inner join Content as C on FC.ContentId=C.Id where " +
+                                $" FC.FiltroId={filtroId} and C.Discriminator='{type.Name}' and C.LivroId is null or " +
+                                $" FC.FiltroId={filtroId} and C.Discriminator='Chave' and C.LivroId is null " 
+                                , con);
+                        else
+                            cmd = new SqlCommand($"SELECT COUNT(*) FROM FiltroContent as FC " +
+                                " inner join Content as C on FC.ContentId=C.Id where " +
+                                $" FC.FiltroId={filtroId} and C.Discriminator='{type.Name}' and C.LivroId={livro.Id} or " +
+                                $" FC.FiltroId={filtroId} and C.Discriminator='Chave' and C.LivroId={livro.Id} "
+                            , con);
+                    }
 
                     con.Open();
                     _TotalRegistros = int.Parse(cmd.ExecuteScalar().ToString());

@@ -3,8 +3,6 @@
 @page "/livro/{nomeLivro}"
 @page "/{nomeLivro}/{capitulo:int}/{indice}"
 @page "/portal/{indicePortal:int}"
-@using System.Reflection
-@using Mscc.GenerativeAI
 
 @inject NavigationManager navigation
 @inject RepositoryPagina repositoryPagina
@@ -13,12 +11,11 @@
 @inject ITourService TourService
 @inject AuthenticationStateProvider? AuthenticationStateProvider 
 @inject N8nService N8nService
-
 @inject IDbContextFactory<ApplicationDbContext> DbFactory
 
 <PageTitle>Instagleo</PageTitle>
 
-
+@BarraPesquisaCriterios
 
 <div class="container">
 
@@ -73,20 +70,28 @@
                                             </div>
                                             <div class="desc">
 
-                                            @if (item.live)
-                                            {
-                                                    <div class="aovivo">
-                                                        <p  > Ao Vivo</p>
-                                                    </div>
-                                                <p>@descUser(item.user.UserName)</p>
-                                            }
-                                            else
-                                            {
-                                                <p> @descUser(item.user.UserName) </p>
+                                                @if (item.live)
+                                                {
+                                                        <div class="aovivo">
+                                                            <p  > Ao Vivo</p>
+                                                        </div>
+                                                    <p>@descUser(item.user.UserName)</p>
+                                                }
+                                                else
+                                                {
+                                                    <p> @descUser(item.user.UserName) </p>
 
-                                            }
+                                                }
+
                                             </div>
                                         </a>
+                                        | °|
+                                         @if(item.user.UserProfile.FirstOrDefault(p => p.Ativo) != null)
+                                         {
+                                             <a onclick="@(() => portalEscolhido = item.user.UserProfile.First(p => p.Ativo).PortalId)">
+                                             <img src="/porta.gif" width="30" />
+                                             </a>
+                                         }       
                                     </h6>
                                 </div>
 
@@ -126,23 +131,32 @@
                                             
                                             </div>
 
-                                            @if(item.live){
+                                            @if(item.live)
+                                            {
                                                 <div class="aovivo">
                                                 <p> Ao Vivo</p>
                                                 </div>
                                                 <p>@descUser(item.user.UserName)</p>
                                             }
-                                            else{
+                                            else
+                                            {
                                                 <p> @descUser(item.user.UserName) </p>
 
                                             }
                                         </a>
+                                        | |
+                                         @if(item.user.UserProfile.FirstOrDefault(p => p.Ativo) != null)
+                                         {
+                                             <a onclick="@(() => portalEscolhido = item.user.UserProfile.First(p => p.Ativo).PortalId)">
+                                             <img src="/porta.gif" width="30" />                                             
+                                             </a>
+                                         } 
                                     </h6>
                                 </div> 
 
                             }
 
-                        </div>
+                        </div> 
                     }
 
 
@@ -166,10 +180,16 @@
     <div class="info">
 <button class="btn btn-primary" type="button" @onclick="StartTour">Start Tour</button>
 
-    @markup2
+    @* @markup2 *@
 
     <p>
-        <a  data-5 href="#" onclick="@(() => navigation.NavigateTo("/createcontent"))">
+        Portais: @portais.Count
+    </p>
+
+    
+
+    <p>
+        <a  data-4 href="#" onclick="@(() => navigation.NavigateTo("/createcontent"))">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-plus-circle-fill" viewBox="0 0 16 16">
                 <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M8.5 4.5a.5.5 0 0 0-1 0v3h-3a.5.5 0 0 0 0 1h3v3a.5.5 0 0 0 1 0v-3h3a.5.5 0 0 0 0-1h-3z" />
             </svg>
@@ -180,112 +200,13 @@
     </p>
 </div>
 
-<div data-first>
-
-    <p style="font-family: 'League Script', cursive; font-size:large;">
-        A beleza da vida se multiplica cada vez Que a gente partilha com alguém que a gente ama.
-        Se você quiser multiplicar a vida Você precisa dividí-la.
-    </p>
-
-</div>
 
 
 
-<div data-2 class="Criterios" >
-<BarraPesquisa Value="@Query" OnSearch="buscar" 
-variasPalavras="@variasPalavras" filtros2="@filtros2"  >
-</BarraPesquisa> 
-</div>
 
-@if (filtros!.Count > 0)
-{
-    <div class="filtros">
 
-        @if(variasPalavras)
-        {        
-                <p style="text-align: center;"> 
-                <strong> 
-                   @filtros.First().Livro?.Nome
-                 - Cap. @filtros.First().Portal?.Story?.Capitulo 
-                 - @Query
-                 </strong> 
-                 </p>
 
-                <p>
-                    @foreach (var item in filtros!)
-                    {
-                        <a href="#"  onclick="@(() => Acessar(item))" @onclick:preventDefault >
-                            <span title="Acessar @(item.Nome)">
-                                - Versículo @(retornarVersoComCriterio(item)), 
-                            </span>
 
-                        </a>
-                    }
-                </p>
-                 <p> 
-                    <a onclick="@compartilhar">
-                         <strong>compartilhar</strong>
-                    </a>
-                </p>
-                <br/>
-                <p>
-                    <a onclick="@anotar">
-                         <img src="/anotar.gif" style="width:50px; margin:5px;" />
-                          <strong>Anotar...</strong>  
-                    </a>
-                </p>
-        }
-        else
-        {
-
-                  <p style="text-align: center;"> <strong>Livro - capitulo - verso</strong> </p>
-
-            <hr />
-
-            @foreach (var item in filtros!)
-            {
-                <p>
-                    <a href="#"  onclick="@(() => Acessar(item))" @onclick:preventDefault >
-
-                        @if (item.Livro != null)
-                        {
-                            <span> @item.Livro.Nome - </span>
-                        }
-                        else
-                        {
-                            <span>Instagleo - </span>
-                        }
-                        <span> Cap. @item.Portal!.Story!.Capitulo - </span>
-                        <span> ( @item.Nome ) Versículo @(retornarVersoComCriterio(item))</span>
-
-                    </a>
-                </p>
-            }
-        }
-                <br/>
-                <div class="Hashtags">
-                    <p>
-                        @foreach(var item in hashTagContents.Select(h => h.Hashtag.Name).ToList())
-                        {
-                            <span style="margin-right:5px; font-size:small; color:blue;">
-                                #@(item)
-                            </span>
-                            @foreach(var item2 in hashTagContents.Where(h => h.Hashtag.Name == item))
-                            {
-                                <span>
-                                  Item  @(buscarItem(item2.ContentId))
-                                </span>
-                            }
-                        }
-                    </p>
-
-                </div>
-                <br/>
-               
-        
-      
-    </div>
-}
    
 </div>
 
@@ -298,7 +219,8 @@ variasPalavras="@variasPalavras" filtros2="@filtros2"  >
         @for(var i = 0; i < usersSeguindo.Length; i++)
         {
             
-                 var item = usersSeguindo[i]; // Captura o objeto atual isoladamente
+            var item = usersSeguindo[i];
+             // Captura o objeto atual isoladamente
 
             <div class="user">
                 @if(item != null && item.user != null)
@@ -312,9 +234,6 @@ variasPalavras="@variasPalavras" filtros2="@filtros2"  >
                     </div> 
                 }
             </div>
-
-            
-
         }
     </div>
     
@@ -326,7 +245,7 @@ variasPalavras="@variasPalavras" filtros2="@filtros2"  >
     {
         <img src="/story.jpg" style="width:80%; margin-top: 1%;" />
     }
-    else if(indicePortal != 0 && portal != null && portal.Html != null)
+    else if(portal != null && portal.Html != null)
     {
         @markup
     }
@@ -334,42 +253,37 @@ variasPalavras="@variasPalavras" filtros2="@filtros2"  >
     {
         <div style="text-align:center;">
             <h1>Livro não encontrado</h1>
-
         </div>
     }
-
-   
-
-
 </div>
+
+
 
 </div>
 
 <GuidedTour TourId="FormGuidedTour" OverlayEnabled="true">
-    <GuidedTourStep Title="Instagleo" StepName="firstStep" TourStepSequence="1"
-    ElementSelector="[data-first]">
-        <span>Seja Bem-vindo ao nosso sistema de compartilhamento de paginas</span>
-    </GuidedTourStep>
+   
     <GuidedTourStep Title="acessando stories" StepName="Step2" TourStepSequence="2"
-    ElementSelector="[data-2]">
+    ElementSelector="[[data-first]">
         <span>
+            Seja Bem-vindo ao nosso sistema de compartilhamento de paginas.
             Pesquise sobre qualquer assunto e saiba qual é o livro,
              capitulo e versiculo
              </span>
     </GuidedTourStep>
     <GuidedTourStep Title="Sumario" StepName="Step3" TourStepSequence="3"
-    ElementSelector="[data-3]">
+    ElementSelector="[data-2]">
         <span>No sumário você poderá ver todos os capitulos </span>
     </GuidedTourStep>
     <GuidedTourStep Title="Estante" StepName="Step4" TourStepSequence="4"
-    ElementSelector="[data-4]">
+    ElementSelector="[data-3]">
         <span>
             Defina todos os livros que você quer compartilhar.
         </span>
     </GuidedTourStep>
     
     <GuidedTourStep Title="Configurações" StepName="Step5" TourStepSequence="8"
-    ElementSelector="[data-5]">
+    ElementSelector="[data-4]">
         <span>
             Compartilhe mais conteudos para capitulos e pastas.
         </span>
@@ -385,71 +299,74 @@ variasPalavras="@variasPalavras" filtros2="@filtros2"  >
     List<UserModel> usuarios2;
     List<UserModel>? paraSeguir = new List<UserModel>();
 
+    private RenderFragment BarraPesquisaCriterios => __builder =>
+    {
+        if(portal != null)
+        {
+            <BarraPesquisa Portal="@portalEscolhido"
+                           OnSearch="buscar"
+                           variasPalavras="@variasPalavras"
+                           filtros2="@filtros2"
+                           filtros="@filtros"
+                           top="@portal.PosicaoTop"
+                           left="@portal.PosicaoLeft"
+                             width="@portal.Width" >
+            </BarraPesquisa>
+        }  
+       
+    };
+
     UserModel UsuarioAutenticado  = null;
 
     [Parameter] public int? capitulo { get; set; }
 
     [Parameter] public string? nomeLivro { get; set; } = null;
     [Parameter] public string? indice { get; set; }
-    [Parameter] public int indicePortal { get; set; } = 0;
-    public string? Query { get; set; }
+    [Parameter] public int indicePortal { get; set; } = 1;
+    //public string? Query { get; set; }
     public string? Usuario { get; set; }
     List<SubFiltro>? filtros = new List<SubFiltro>();
     List<SubFiltro>? filtros2 = new List<SubFiltro>();
-    List<SubFiltro>? ultimasPastas = new List<SubFiltro>();
-
-    List<HashtagContent> hashTagContents = new List<HashtagContent>();
-
-
-    List<FilterOption> options = new List<FilterOption>();
-
-   // private DemoContextFactory db = new DemoContextFactory();
-
-    
-   //private ApplicationDbContext Context=null;
-   
-    private string placeholder = "Pesquisar";
+    List<FilterOption> options = new List<FilterOption>();        
+    List<Portal> portais = new List<Portal>();        
     private string comp = "comp";
-    //private bool marcar;
-
     private MarkupString markup;
     private MarkupString markup2;
     private Content live = null;
-
     private Story _story = null;
     private Portal portal = null;
-
-    private Livro livro = null;
-
-    private bool maisDeUmCriterio = false;
-    private bool isFollowing = false;
-
-    
-    private bool checkedCriterio1 = false;
-    private string criterio2 = "";
-
-    private string ocultar = "1"; 
-
-    private Filtro itemFiltro = null;
-
-    private bool variasPalavras = false;
-    
+    private long? portalEscolhido = null;
+    private Livro livro = null;    
+    private bool isFollowing = false;    
+    private string ocultar = "1";     
+    private bool variasPalavras = false;    
     HashSet<string> termosValidos = null;
     HashSet<string> stopWords = null;
-
      ClaimsPrincipal user = null;
-
      UserModelSeguindo[] usersSeguindo = null;
 
-   private async Task<T> ExecuteDbContextAsync<T>(Func<ApplicationDbContext, Task<T>> action)
-{
-    using var context = await DbFactory.CreateDbContextAsync();
-    return await action(context);
-}
+    
 
+   private async Task<T> ExecuteDbContextAsync<T>(Func<ApplicationDbContext, Task<T>> action)
+    {
+        using var context = await DbFactory.CreateDbContextAsync();
+        return await action(context);
+    }
 
     protected override async Task OnParametersSetAsync()
-    {        
+    {     
+        if(indicePortal > 0)
+        {
+            portais = await ExecuteDbContextAsync(async (ctx) =>
+                await ctx.Portal.OrderBy(p => p.Id).ToListAsync());
+
+            portal = portais[indicePortal - 1];
+            portalEscolhido = portal.Id;
+
+            markup = new MarkupString(portal.Html!);
+            nomeLivro = portal.Nome;
+            
+        }  
         try
         {
             repositoryPagina.CapituloLivro = 1;
@@ -476,7 +393,7 @@ variasPalavras="@variasPalavras" filtros2="@filtros2"  >
 
     }
  
-      protected override async Task OnAfterRenderAsync(bool firstRender)
+    protected override async Task OnAfterRenderAsync(bool firstRender)
         {
             repositoryPagina!.QuantDiv = await repositoryPagina.marcarIndice(false, js);
             repositoryPagina!.QuantDivCriterio = await repositoryPagina.marcarIndice(true, js);  
@@ -537,26 +454,36 @@ variasPalavras="@variasPalavras" filtros2="@filtros2"  >
             
         }
 
-
-
     protected override async Task OnInitializedAsync()
     {
         var authState = await AuthenticationStateProvider
         .GetAuthenticationStateAsync();
         var user = authState.User;
-        @* 
-         if (!user.Identity!.IsAuthenticated)
-         {
-             navigation.NavigateTo("/Identity/Account/Login")
-         }
-         *@
+        
+         filtros2 = await ExecuteDbContextAsync(async (ctx) => 
+         await ctx.SubFiltro!           
+            .Include(f => f.Criterio)!
+            .ThenInclude(f => f.Content)
+            .Include(f => f.Pagina)!
+            .ThenInclude(f => f.Content)
+            .Where(f => f.PortalId == 2 && f.Pagina.Count > 0)
+            .OrderBy(f => f.CamadaId)
+            .OrderBy(f => f.FiltroId)
+            .ToListAsync()); 
+        
+         portais = await ExecuteDbContextAsync(async (ctx) => 
+         await ctx.Portal!.ToListAsync()); 
+
+            portal = await ExecuteDbContextAsync(async (ctx) => 
+         await ctx.Portal! 
+            .FirstOrDefaultAsync(f => f.Id == filtros2.First().PortalId));          
         
         if(user.Identity.IsAuthenticated)
         {
             UsuarioAutenticado = await userManager.GetUserAsync(user)!;
             UsuarioAutenticado = await ExecuteDbContextAsync(async (ctx) => ctx.Users
             .Include(u => u.Followers)
-            .First(u => u.Id == UsuarioAutenticado.Id));
+            .First(u => u.UserName == user.Identity.Name));
 
             paraSeguir = await ExecuteDbContextAsync(async (ctx) => await ctx.Users
             .Include(u => u.Followers)
@@ -584,40 +511,27 @@ variasPalavras="@variasPalavras" filtros2="@filtros2"  >
 
 
         if (nomeLivro != null)
-            livro = await ExecuteDbContextAsync(async (ctx) => await ctx.Livro.FirstOrDefaultAsync(l => l.Nome == nomeLivro));
+            livro = await ExecuteDbContextAsync(async (ctx) =>
+             await ctx.Livro.FirstOrDefaultAsync(l => l.Nome == nomeLivro));
 
         repositoryPagina.exibir = true;         
 
         if (_story == null)
         {
-            _story = await ExecuteDbContextAsync(async (ctx) => await ctx.Story!
+            _story = await ExecuteDbContextAsync(async (ctx) =>
+             await ctx.Story!
             .FirstOrDefaultAsync(p => p.Capitulo == repositoryPagina.CapituloLivro))!;
         }
 
-        filtros2 = await ExecuteDbContextAsync(async (ctx) => await ctx.SubFiltro!
-            .Include(f => f.Portal)
-            .ThenInclude(f => f.Story)
-            .Include(f => f.Camada)!
-            .Include(f => f.Criterio)!
-            .ThenInclude(f => f.Content)
-            .Include(f => f.Pagina)!
-            .ThenInclude(f => f.Content)
-            .Include(f => f.Livro)
-            .Where(f => 
-            !f.UltimaPasta  && f.Pagina.Count > 0)
-            .ToListAsync());
 
-        ultimasPastas = await ExecuteDbContextAsync(async (ctx) => await ctx.SubFiltro!            
-        .Include(f => f.Criterio)!
-        .ThenInclude(f => f.Content)
-        .Where(f => f.UltimaPasta)
-        .ToListAsync());
 
-        live = await ExecuteDbContextAsync(async (ctx) => await ctx.Content!            
+
+        @* live = await ExecuteDbContextAsync(async (ctx) => await ctx.Content!            
         .FirstAsync(f => f.Id == 51124));
 
         markup2 = new MarkupString(live.Html);
 
+         *@
 
 
         termosValidos = new HashSet<string>(
@@ -650,6 +564,7 @@ variasPalavras="@variasPalavras" filtros2="@filtros2"  >
 
         usuarios = await ExecuteDbContextAsync(async (ctx) => await ctx.Users
        .Include(u => u.conteudos)
+       .Include(u => u.UserProfile)
        .ToListAsync());
         usuarios2 = new List<UserModel>();
         lacos = usuarios.Count / itens;
@@ -677,24 +592,19 @@ variasPalavras="@variasPalavras" filtros2="@filtros2"  >
                 array[i].Add( new UserModelLive{ user = item, live = verificarLive(item) });
         }     
 
-        if(indicePortal != 0)
-        {
-            var portais = await ExecuteDbContextAsync(async (ctx) =>
-             await ctx.Portal.OrderBy(p => p.Id).ToListAsync());
-
-            portal = portais[indicePortal - 1];
-
-        }
+        
 
         if(portal != null)
         {
             markup = new MarkupString(portal.Html!);
-            nomeLivro = "";
+            nomeLivro = portal.Nome;
         }   
 
-          
+
         TourService.OnTourCompleted += HandleTourCompleted;
         TourService.OnTourCanceled += HandleTourCompleted;
+
+
 
         StateHasChanged();
     }
@@ -708,106 +618,10 @@ variasPalavras="@variasPalavras" filtros2="@filtros2"  >
         });
     }
 
-    private async void Acessar(SubFiltro item)
-    {        
-
-        if(!Query.Contains("#"))
-        {
-            string url = "";
-            var itemContent = 1;
-            var str = await ExecuteDbContextAsync(async (ctx) => 
-             ctx.Story!.First(s => s.Id == item.Portal!.StoryId));
-           var count = repositoryPagina.random.Next(1, item.Pagina
-                .Select(p => p.Content).Where(c => c.GetType() == typeof(Page)).Count());
-
-            if(item.CriterioId != null)
-            {
-                Chave ch = null;
-                
-                itemContent = repositoryPagina.random.Next(1, count);
-
-                var fil = filtros2!
-                .FirstOrDefault(f => f.FiltroId == item.Id); 
-                if(fil != null)        
-                    ch = (Chave)fil.Criterio.Content!;
-                else
-                {
-                    var f = await ExecuteDbContextAsync(async (ctx) =>  ctx.SubFiltro
-                    .Include(s => s.Criterio)
-                    .ThenInclude(s => s.Content)
-                    .FirstOrDefault(s => s.FiltroId == item.Id));
-                    ch = (Chave)f.Criterio.Content!;
-                }
-
-                if(item.Livro == null && ch != null)
-                    url = $"/renderizar/page/{str.Capitulo}/{ch.Versiculo}/{itemContent}/{item.PortalId}/{comp}";
-                else
-                url = $"/renderizar/page/{item.Livro!.Nome}/{str.Capitulo}/{ch.Versiculo}/{itemContent}/{item.PortalId}/{comp}";
-
-                    if(!string.IsNullOrEmpty(url))
-                    await js!.InvokeAsync<object>("AcessarSites", $"{url}");
-
-            }
-            else
-            {
-                Chave ch = null;
-                var fil = filtros2!
-                .FirstOrDefault(f => f.FiltroId == item.Id); 
-                if(fil != null)        
-                    ch = (Chave)fil.Criterio.Content!;
-                else
-                {
-                    var fil2 = await ExecuteDbContextAsync(async (ctx) =>  ctx.SubFiltro
-                    .Include(s => s.Criterio)
-                    .ThenInclude(s => s.Content)
-                    .FirstOrDefault(s => s.Id == item.ComCriterio));
-                    var f = await ExecuteDbContextAsync(async (ctx) =>  ctx.SubFiltro
-                    .Include(s => s.Criterio)
-                    .ThenInclude(s => s.Content)
-                    .FirstOrDefault(s => s.FiltroId == fil2.Id));
-                    ch = (Chave)f.Criterio.Content!;
-                }
-                 if(item.Livro == null && ch != null)
-                    url = $"/renderizar/page{item.Id}/{str.Capitulo}/{ch.Versiculo}/0/{item.PortalId}/{comp}";
-                else
-                url = $"/renderizar/page{item.Id}/{item.Livro!.Nome}/{str.Capitulo}/{ch.Versiculo}/0/{item.PortalId}/{comp}";
-
-                    if(!string.IsNullOrEmpty(url))
-                    await js!.InvokeAsync<object>("AcessarSites", $"{url}");
-            }
-            
-        }
-
-        else
-        {
-            itemFiltro = item;
-            var termos = maisCriterio(Query, filtros2);
-            hashTagContents.Clear();
-            
-            foreach(var item2 in item.Pagina)
-            {
-                var hashTagContent = await ExecuteDbContextAsync(async (ctx) => await ctx.HashtagContent
-                .Include(h => h.Hashtag)
-                .FirstOrDefaultAsync(c => c.ContentId == item2.ContentId && 
-                termos.Any(t => c.Hashtag.Name.Contains(t))));
-                if(hashTagContent != null)                
-                    hashTagContents.Add(hashTagContent);
-                
-            }
-            var hashTags = hashTagContents.Select(h => h.Hashtag.Name).ToList();
-            
-        }
-
-
-
-
-
-    }
-
     private async void buscar(string textoDigitado)
     {
         bool apenasNumeros = false;
-        Query = textoDigitado;
+        var Query = textoDigitado;
         //vamos la, aqui é onde a mágica acontece.
         // Quando o usuário digita algo na barra de pesquisa, essa função é chamada.
         // Ela verifica se a consulta (Query) não está vazia e, em seguida,
@@ -816,37 +630,37 @@ variasPalavras="@variasPalavras" filtros2="@filtros2"  >
         {
             filtros.Clear();
         }
-        
+
         if(Query != null && Query.Contains("Marcar") || Query.Contains("marcar"))
         {
             string? str = "";
             if(user != null && user.Identity != null && user.Identity.IsAuthenticated)
-            str = await js.InvokeAsync<string>("IdentificarUsuario", user);
+                str = await js.InvokeAsync<string>("IdentificarUsuario", user);
             else
-            str = await js.InvokeAsync<string>("IdentificarUsuario", "name");
+                str = await js.InvokeAsync<string>("IdentificarUsuario", "name");
         }
-        
-       
-       if(Query != null)
-        apenasNumeros = Regex.IsMatch(Query
-                .Replace(" ", "")
-                .Replace(",", "")
-                .Replace("Marcar", "")
-                .Replace("marcar", ""),
-                 @"^\d+$");
 
 
-       if(!apenasNumeros)
-       {
+        if(Query != null)
+            apenasNumeros = Regex.IsMatch(Query
+            .Replace(" ", "")
+            .Replace(",", "")
+            .Replace("Marcar", "")
+            .Replace("marcar", ""),
+             @"^\d+$");
+
+
+        if(!apenasNumeros)
+        {
             if (!string.IsNullOrEmpty(Query))
             {
                 string teste = "";
                 if(Query.Contains("-"))
-                teste = Query.Split('-')[1].Trim().ToLower();
+                    teste = Query.Split('-')[1].Trim().ToLower();
                 else
-                teste = Query.Trim().ToLower();
-                
-                List<string> termos = maisCriterio(teste, filtros2);
+                    teste = Query.Trim().ToLower();
+
+                List<string> termos = maisCriterio(teste);
 
                 if(termos.Count > 0 && variasPalavras)
                 {
@@ -854,12 +668,23 @@ variasPalavras="@variasPalavras" filtros2="@filtros2"  >
                 }
                 else
                 {
+                    if(filtros2.First().PortalId != portal.Id)
+                     filtros2 = await ExecuteDbContextAsync(async (ctx) => 
+                    await ctx.SubFiltro!           
+                        .Include(f => f.Criterio)!
+                        .ThenInclude(f => f.Content)
+                        .Include(f => f.Pagina)!
+                        .ThenInclude(f => f.Content)
+                        .Where(f => f.PortalId == portal.Id && f.Pagina.Count > 0)
+                        .OrderBy(f => f.CamadaId)
+                        .OrderBy(f => f.FiltroId)
+                        .ToListAsync()); 
                     filtros.Clear();
                     var l = filtros2
                     .Where(f => f.Nome.ToLower()
                     .Contains(teste.ToLower())) 
                     .ToList();
-                        filtros.AddRange(l); 
+                    filtros.AddRange(l); 
                 }
 
             }
@@ -867,9 +692,9 @@ variasPalavras="@variasPalavras" filtros2="@filtros2"  >
             {
                 filtros = new List<SubFiltro>();
             }
-       }
-       else
-       {
+        }
+        else
+        {
             if(Query.Contains(","))
             {
                 var arr = Query
@@ -886,13 +711,13 @@ variasPalavras="@variasPalavras" filtros2="@filtros2"  >
                 }
             }
 
-           var teste = await ExecuteDbContextAsync(async (ctx) => await  ctx.SubFiltro
-        .Include(s => s.Criterio)
-        .ThenInclude(s => s.Content)
-        .FirstOrDefaultAsync(f => 
-            f.Criterio != null && 
-            f.Criterio.Content is Chave && 
-            ((Chave)f.Criterio.Content).Versiculo == int.Parse(Query)));
+            var teste = await ExecuteDbContextAsync(async (ctx) => await  ctx.SubFiltro
+         .Include(s => s.Criterio)
+         .ThenInclude(s => s.Content)
+         .FirstOrDefaultAsync(f => 
+             f.Criterio != null && 
+             f.Criterio.Content is Chave && 
+             ((Chave)f.Criterio.Content).Versiculo == int.Parse(Query)));
 
             var ultimapasta = filtros2
             .FirstOrDefault(f => f.Id == teste.Id) == null;
@@ -916,31 +741,20 @@ variasPalavras="@variasPalavras" filtros2="@filtros2"  >
 
 
 
-       }
-      
+        }
+
     }
 
-      @* private async void HandleTourCompleted(object? gTour) // Ajusta o tipo de gTour se for específico (ex: GuidTour)
-{
-    // A sobreposição foi removida; podes realizar ações adicionais aqui
-    await InvokeAsync(async () =>
-    {
-        await js!.InvokeAsync<object>("sobrepor", "0");
-    });
-} *@
-    
     private async Task StartTour()
     {
-      
+
         await InvokeAsync(async () =>
         {
             try
             {
                 await js!.InvokeAsync<object>("sobrepor", "50");
                 // Certifique-se de chamar apenas se o componente já renderizou no navegador
-                await TourService.StartTour("FormGuidedTour"); 
-
-               
+                await TourService.StartTour("FormGuidedTour");                
             }
             catch (JSDisconnectedException ex)
             {
@@ -955,9 +769,8 @@ variasPalavras="@variasPalavras" filtros2="@filtros2"  >
                 // Tratamento para outras exceções de JS Interop
             }           
         });
-              //  await js!.InvokeAsync<object>("sobrepor", "50");
+        //  await js!.InvokeAsync<object>("sobrepor", "50");
     }
-   
 
     private int retornarVerso(Content c)
     {
@@ -965,52 +778,6 @@ variasPalavras="@variasPalavras" filtros2="@filtros2"  >
         return pag.Versiculo;
     }
 
-    private int retornarVersoComCriterio(SubFiltro c)
-    {
-        var f = filtros2
-        .FirstOrDefault(f => f.FiltroId == c.Id);
-        if (f == null)
-        {
-            if(c.Criterio != null)
-            {
-                f =  ultimasPastas
-                .FirstOrDefault(s => s.FiltroId == c.Id);
-                return retornarVerso(f.Criterio.Content!);
-            }
-            try
-            {
-
-                if(c == null)
-                    return 0;
-                else if(c.Criterio == null)
-                {
-                    var  fil =  filtros2
-                .FirstOrDefault(s => s.Id == c.ComCriterio);
-                    f =  filtros2
-                .FirstOrDefault(s => s.FiltroId == fil.Id);
-                    return retornarVerso(f.Criterio.Content!);
-
-                }
-            }
-            catch(Exception ex)
-            {
-                return 0;
-            }
-
-            return 0; 
-
-        } 
-        else
-        {
-            if(c.Criterio == null){
-                f =  filtros2
-                    .FirstOrDefault(s => s.Id == c.ComCriterio); 
-            }
-            var retorno = retornarVerso(f.Criterio.Content!);
-            return retorno;
-        }
-    }
-   
     private async Task DispararFluxo()
     {
         var dados = new { 
@@ -1026,7 +793,7 @@ variasPalavras="@variasPalavras" filtros2="@filtros2"  >
     {
         //tratando sql injection e otimizando a consulta para evitar múltiplas id's
         List<SubFiltro> result = new List<SubFiltro>();
-            
+
 
         if (termos == null || termos.Count == 0)
             return result;
@@ -1039,11 +806,11 @@ variasPalavras="@variasPalavras" filtros2="@filtros2"  >
                 sql.Append("WITH ArvoreRecursiva AS ( "); 
                 sql.Append("SELECT g.Id, g.FiltroId, g.CriterioId, g.Nome FROM Filtro g "); 
                 if(Joins)
-                sql.Append("INNER JOIN HashtagFiltro gh ON g.Id = gh.FiltroId "); 
+                    sql.Append("INNER JOIN HashtagFiltro gh ON g.Id = gh.FiltroId "); 
                 if(Joins)
-                sql.Append("INNER JOIN Hashtag ha ON gh.HashtagId = ha.Id "); 
+                    sql.Append("INNER JOIN Hashtag ha ON gh.HashtagId = ha.Id "); 
                 sql.Append("WHERE "); 
-                
+
 
                 var cmd = new SqlCommand();
                 List<string> condicoes = new List<string>();
@@ -1051,9 +818,9 @@ variasPalavras="@variasPalavras" filtros2="@filtros2"  >
                 // Criando parâmetros dinamicamente para cada palavra da busca
                 for (int i = 0; i < termos.Count; i++)
                     if(Joins)
-                    condicoes.Add($" ha.Name LIKE '%{termos[i]}%' OR g.Nome LIKE '%{termos[i]}%' "); 
+                        condicoes.Add($" ha.Name LIKE '%{termos[i]}%' OR g.Nome LIKE '%{termos[i]}%' "); 
                     else
-                    condicoes.Add($" g.Nome LIKE '%{termos[i]}%' "); 
+                        condicoes.Add($" g.Nome LIKE '%{termos[i]}%' "); 
 
                 sql.Append(string.Join(" OR ", condicoes));
                 sql.Append(" UNION ALL SELECT t.Id, t.FiltroId, t.CriterioId, t.Nome FROM Filtro t INNER JOIN ArvoreRecursiva r ON t.FiltroId = r.Id ");
@@ -1091,105 +858,41 @@ variasPalavras="@variasPalavras" filtros2="@filtros2"  >
         filtros.Clear();
         var lista = PesquisarComMaisCriterio(termos, false);
         if(lista.Count > 0)
-        foreach(var item in lista)
-        {
-            var f = filtros2
-            .FirstOrDefault(f => f.Id == item.Id);
-            if(f != null)
-                filtros.Add(f); 
-        }
-       
-    }
-   
-   public List<string> maisCriterio(string query, List<SubFiltro>? filtros2)
-{
-    if (string.IsNullOrWhiteSpace(query)) return new List<string>();    
-
-    var termosEncontrados = new List<string>();
-    
-    // 2. Dividimos a query por espaços e removemos entradas vazias
-    var palavrasUsuario = query.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-
-    var termos = new List<string>();
-    foreach(var item in termosValidos)
-    termos.Add(item.ToLower());
-
-    // 3. Verificamos cada palavra (ou combinações)
-    foreach (var palavra in palavrasUsuario)
-    {
-        var p = palavra.Replace(",", "").ToLower();
-        if (!stopWords.Contains(p) && termos.Contains(p))
-        {
-            termosEncontrados.Add(p);
-        }
-    }
-
-    return termosEncontrados.Distinct().ToList();
-}
-    private async void compartilhar()
-    {
-        var authState = await AuthenticationStateProvider
-        .GetAuthenticationStateAsync();
-        var user = authState.User;
-        if (user.Identity!.IsAuthenticated)
-        {
-            var result = "";
-            foreach(var item in filtros)            
-                result += retornarVerso(item.Criterio.Content!).ToString() + ", ";
-
-            var usuario = await userManager.GetUserAsync(user);
-            usuario.Compartilhar = $"({Query} - {string.Join(",", result)})";
-            await userManager.UpdateAsync(usuario);             
-            await js.InvokeVoidAsync("alert", "Compartilhado com sucesso!");
-
-        }
-    }
-
-   private async Task anotar()
-{
-    var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
-    var user = authState.User;
-
-    if (user.Identity?.IsAuthenticated == true)
-    {
-        await ExecuteDbContextAsync(async ctx =>
-        {
-            var anotacao = new Anotacao
+            foreach(var item in lista)
             {
-                UserModelId = userManager.GetUserId(user),
-                Query = Query,
-                Capitulo = filtros.FirstOrDefault()?.Portal!.Story?.Capitulo ?? 0,
-                LivroId = filtros.FirstOrDefault()?.LivroId,
-                DataCriacao = DateTime.Now
-            };
-
-            await ctx.Anotacao.AddAsync(anotacao);
-
-            foreach (var item in filtros)
-            {
-                anotacao.FazerAnotacao(item);
+                var f = filtros2
+                .FirstOrDefault(f => f.Id == item.Id);
+                if(f != null)
+                    filtros.Add(f); 
             }
 
-            await ctx.SaveChangesAsync();
-            return true;
-        });
-
-        await js.InvokeVoidAsync("alert", "Anotação criada com sucesso!");
-    }
-}
-
-    private void OnCriterio1Changed(bool args)
-    {
-        if (args)
-            checkedCriterio1 = true;
-        else        checkedCriterio1 = false;
     }
 
-    private void OnCriterio2Changed(string valorSelecionado)
+    public List<string> maisCriterio(string query)
     {
-        Console.WriteLine($"O usuário escolheu: {valorSelecionado}");
-        // Aqui você filtra sua lista
-    } 
+        if (string.IsNullOrWhiteSpace(query)) return new List<string>();    
+
+        var termosEncontrados = new List<string>();
+
+        // 2. Dividimos a query por espaços e removemos entradas vazias
+        var palavrasUsuario = query.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+
+        var termos = new List<string>();
+        foreach(var item in termosValidos)
+            termos.Add(item.ToLower());
+
+        // 3. Verificamos cada palavra (ou combinações)
+        foreach (var palavra in palavrasUsuario)
+        {
+            var p = palavra.Replace(",", "").ToLower();
+            if (!stopWords.Contains(p) && termos.Contains(p))
+            {
+                termosEncontrados.Add(p);
+            }
+        }
+
+        return termosEncontrados.Distinct().ToList();
+    }   
 
     private async void Ocultar()
     {
@@ -1203,62 +906,48 @@ variasPalavras="@variasPalavras" filtros2="@filtros2"  >
         }
     }
 
-    private string buscarItem(long contentId)
+    private async void verificar(SubFiltro fil)
     {
-        var result = itemFiltro.Pagina.OrderBy(p => p.ContentId)
-        .FirstOrDefault(p => p.ContentId == contentId);
-        var indice = itemFiltro.Pagina.OrderBy(p => p.ContentId).ToList().IndexOf(result) + 1;
+        if(fil != null)
+            await js.InvokeVoidAsync("alert",
+                     $"teste!");
+        else
+        {
+            try
+            {
+                await js.InvokeVoidAsync("alert",
+                $"Versiculo {retornarVerso(fil.Criterio.Content)} não encontrado!");
 
-            return indice.ToString();
+            }
+            catch(Exception ex)
+            {
+
+            }
+        }
     }
 
-   private async void verificar(SubFiltro fil)
-   {
-        if(fil != null)
-              Acessar(fil);
-              else
-              {
-                    try
-                    {
-                        await js.InvokeVoidAsync("alert",
-                        $"Versiculo {retornarVerso(fil.Criterio.Content)} não encontrado!");
-
-                    }
-                    catch(Exception ex)
-                    {
-
-                    }
-              }
-   }
-
-   private string descUser(string user)
+    private string descUser(string user)
     {
         if( user.ToList().Count > 10){
 
             return user.Substring(0, 10) + "...";
         }
         else
-        return user;
+            return user;
     }
 
     private bool verificarLive(UserModel user)
     {
         Content str = null;
-         str = user
-        .conteudos.FirstOrDefault(c => c.GetType() == typeof(Streaming) &&
-         c.Titulo == "Ao Vivo");
+        str = user
+       .conteudos.FirstOrDefault(c => c.GetType() == typeof(Streaming) &&
+        c.Titulo == "Ao Vivo");
 
         if(str != null)
-        return true;
+            return true;
         else
-        return false;
+            return false;
     }
-
-     @* private async Task Mostrar(UserModel us)
-    { 
-         await HandleFollowToggle(us); 
-         
-    } *@
 
     private async Task HandleFollowToggle(UserModel us) 
     {
@@ -1271,59 +960,58 @@ variasPalavras="@variasPalavras" filtros2="@filtros2"  >
 
         // Executa a ação e atualiza o estado visual do botão instantaneamente
         isFollowing = await ToggleFollowAsync(u.Id, us.Id);
-        
-            for(var i = 0; i < usersSeguindo.Length; i++)
+
+        for(var i = 0; i < usersSeguindo.Length; i++)
             if(usersSeguindo[i].user.Id == us.Id)
             {
                 usersSeguindo[i].seguindo = isFollowing;
                 break;
             }
 
-    
+
         StateHasChanged();
     }
 
-   public async Task<bool> ToggleFollowAsync(string observerId, string targetId)
-{
-    if (observerId == targetId) return false;
-
-    return await ExecuteDbContextAsync(async (ctx) => 
+    public async Task<bool> ToggleFollowAsync(string observerId, string targetId)
     {
-        var existingFollow = await ctx.Set<UserFollow>()
-            .FirstOrDefaultAsync(f => f.ObserverId == observerId && f.TargetId == targetId);
+        if (observerId == targetId) return false;
 
-        if (existingFollow != null)
+        return await ExecuteDbContextAsync(async (ctx) => 
         {
-            ctx.Set<UserFollow>().Remove(existingFollow);
-            await ctx.SaveChangesAsync();
-            return false; 
-        }
-        else
-        {
-            var newFollow = new UserFollow
+            var existingFollow = await ctx.Set<UserFollow>()
+                .FirstOrDefaultAsync(f => f.ObserverId == observerId && f.TargetId == targetId);
+
+            if (existingFollow != null)
+            {
+                ctx.Set<UserFollow>().Remove(existingFollow);
+                await ctx.SaveChangesAsync();
+                return false; 
+            }
+            else
+            {
+                var newFollow = new UserFollow
             {
                 ObserverId = observerId,
                 TargetId = targetId,
                 FollowedAt = DateTime.UtcNow
             };
 
-            await ctx.Set<UserFollow>().AddAsync(newFollow);
-            await ctx.SaveChangesAsync();
-            return true; 
-        }
-    });
-}
+                await ctx.Set<UserFollow>().AddAsync(newFollow);
+                await ctx.SaveChangesAsync();
+                return true; 
+            }
+        });
+    }
 
     public class UserModelLive
     {
         public UserModel user;
         public bool live;
     }
-    
+
     public class UserModelSeguindo
     {
         public UserModel user;
         public bool seguindo;
-    }
-
+    }   
 }

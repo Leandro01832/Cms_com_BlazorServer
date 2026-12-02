@@ -11,8 +11,7 @@
     display: flex;
     flex-wrap: wrap;
     flex-direction: row;
-    justify-content: space-between;
-    height: 120px;
+    width: 1400px;
     
 }
 
