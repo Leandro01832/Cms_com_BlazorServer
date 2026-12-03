@@ -513,12 +513,14 @@ else
         {
             var content = filtros2[i - 1].Criterio?.Content;
             var versiculo = content as Chave;
-            
+
+            if(versiculo.Versiculo == 0)
+            {
                 versiculo.Versiculo = k;
                 Context.Update(versiculo);
                 await Context.SaveChangesAsync();  
-                k++;              
-            
+                k++; 
+            }            
         }        
     }
 

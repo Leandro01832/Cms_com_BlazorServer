@@ -651,8 +651,21 @@
             return indice.ToString();
     }
 
-    private int retornarVersoComCriterio(SubFiltro c)
+    private  int retornarVersoComCriterio(SubFiltro c)
     {
+
+                    if(filtros2.Count == 0 || filtros2.First().PortalId != Portal)
+                     filtros2 =  
+                     Context.SubFiltro!           
+                        .Include(f => f.Criterio)!
+                        .ThenInclude(f => f.Content)
+                        .Include(f => f.Pagina)!
+                        .ThenInclude(f => f.Content)
+                        .Where(f => f.PortalId == Portal && f.Pagina.Count > 0)
+                        .OrderBy(f => f.CamadaId)
+                        .OrderBy(f => f.FiltroId)
+                        .ToList(); 
+
         var f = filtros2
         .FirstOrDefault(f => f.FiltroId == c.Id);
         if (f == null)

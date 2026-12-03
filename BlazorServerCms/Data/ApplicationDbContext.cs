@@ -12,7 +12,7 @@ namespace BlazorServerCms.Data
 {
     public class ApplicationDbContext : IdentityDbContext<UserModel>
     {
-       public static string _connectionString = "Data Source=cms01832.mssql.somee.com;Initial Catalog=cms01832;Persist Security Info=True;User ID=geraldo01832_SQLLogin_1;Password=xahtym6bpw;Pooling=False;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=True;Packet Size=4096;Command Timeout=0";
+       public static string _connectionString = "Data Source=localhost\\SQLEXPRESS;Initial Catalog=cms;Integrated Security=True;Persist Security Info=False;Pooling=False;MultipleActiveResultSets=False;Connect Timeout=30;Encrypt=True;TrustServerCertificate=True;Application Name=vscode-mssql;Command Timeout=0";
             
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)

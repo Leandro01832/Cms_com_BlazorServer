@@ -238,7 +238,7 @@
     </div>
     
 
-<div class="apresentacao">
+<div class="apresentacao" style="margin-left: 50px;">
 
 
     @if(nomeLivro == null)
@@ -303,7 +303,7 @@
     {
         if(portal != null)
         {
-            <BarraPesquisa Portal="@portalEscolhido"
+            <BarraPesquisa Portal="@portal.Id"
                            OnSearch="buscar"
                            variasPalavras="@variasPalavras"
                            filtros2="@filtros2"
@@ -460,23 +460,14 @@
         .GetAuthenticationStateAsync();
         var user = authState.User;
         
-         filtros2 = await ExecuteDbContextAsync(async (ctx) => 
-         await ctx.SubFiltro!           
-            .Include(f => f.Criterio)!
-            .ThenInclude(f => f.Content)
-            .Include(f => f.Pagina)!
-            .ThenInclude(f => f.Content)
-            .Where(f => f.PortalId == 2 && f.Pagina.Count > 0)
-            .OrderBy(f => f.CamadaId)
-            .OrderBy(f => f.FiltroId)
-            .ToListAsync()); 
+         
         
          portais = await ExecuteDbContextAsync(async (ctx) => 
          await ctx.Portal!.ToListAsync()); 
 
             portal = await ExecuteDbContextAsync(async (ctx) => 
          await ctx.Portal! 
-            .FirstOrDefaultAsync(f => f.Id == filtros2.First().PortalId));          
+            .FirstOrDefaultAsync(f => f.Id == portais.First().Id));          
         
         if(user.Identity.IsAuthenticated)
         {
@@ -534,9 +525,7 @@
          *@
 
 
-        termosValidos = new HashSet<string>(
-    filtros2.Select(f => f.Nome.Trim()), 
-    StringComparer.OrdinalIgnoreCase );
+        
 
         stopWords = new HashSet<string>(StringComparer.OrdinalIgnoreCase) 
     { 
@@ -654,6 +643,18 @@
         {
             if (!string.IsNullOrEmpty(Query))
             {
+                 if(filtros2.Count == 0 || filtros2.First().PortalId != portal.Id)
+                     filtros2 = await ExecuteDbContextAsync(async (ctx) => 
+                    await ctx.SubFiltro!           
+                        .Include(f => f.Criterio)!
+                        .ThenInclude(f => f.Content)
+                        .Include(f => f.Pagina)!
+                        .ThenInclude(f => f.Content)
+                        .Where(f => f.PortalId == portal.Id && f.Pagina.Count > 0)
+                        .OrderBy(f => f.CamadaId)
+                        .OrderBy(f => f.FiltroId)
+                        .ToListAsync()); 
+
                 string teste = "";
                 if(Query.Contains("-"))
                     teste = Query.Split('-')[1].Trim().ToLower();
@@ -668,17 +669,7 @@
                 }
                 else
                 {
-                    if(filtros2.First().PortalId != portal.Id)
-                     filtros2 = await ExecuteDbContextAsync(async (ctx) => 
-                    await ctx.SubFiltro!           
-                        .Include(f => f.Criterio)!
-                        .ThenInclude(f => f.Content)
-                        .Include(f => f.Pagina)!
-                        .ThenInclude(f => f.Content)
-                        .Where(f => f.PortalId == portal.Id && f.Pagina.Count > 0)
-                        .OrderBy(f => f.CamadaId)
-                        .OrderBy(f => f.FiltroId)
-                        .ToListAsync()); 
+                   
                     filtros.Clear();
                     var l = filtros2
                     .Where(f => f.Nome.ToLower()
@@ -876,6 +867,10 @@
 
         // 2. Dividimos a query por espaços e removemos entradas vazias
         var palavrasUsuario = query.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+
+        termosValidos = new HashSet<string>(
+        filtros2.Select(f => f.Nome.Trim()), 
+        StringComparer.OrdinalIgnoreCase );
 
         var termos = new List<string>();
         foreach(var item in termosValidos)
