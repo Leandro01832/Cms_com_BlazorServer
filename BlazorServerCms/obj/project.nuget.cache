@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "kb9aT00434M=",
+  "dgSpecHash": "Z25nD0E/C5c=",
   "success": true,
   "projectFilePath": "C:\\projetos\\porjeto2\\BlazorServerCms\\BlazorServerCms.csproj",
   "expectedPackageFiles": [
@@ -237,17 +237,33 @@
     "C:\\Users\\leand\\.nuget\\packages\\system.threading.tasks\\4.3.0\\system.threading.tasks.4.3.0.nupkg.sha512",
     "C:\\Users\\leand\\.nuget\\packages\\system.threading.tasks.dataflow\\8.0.0\\system.threading.tasks.dataflow.8.0.0.nupkg.sha512",
     "C:\\Users\\leand\\.nuget\\packages\\system.windows.extensions\\8.0.0\\system.windows.extensions.8.0.0.nupkg.sha512",
-    "C:\\Users\\leand\\.nuget\\packages\\tinymce.blazor\\1.0.4\\tinymce.blazor.1.0.4.nupkg.sha512"
+    "C:\\Users\\leand\\.nuget\\packages\\tinymce.blazor\\1.0.4\\tinymce.blazor.1.0.4.nupkg.sha512",
+    "C:\\Users\\leand\\.nuget\\packages\\microsoft.netcore.app.ref\\9.0.23\\microsoft.netcore.app.ref.9.0.23.nupkg.sha512",
+    "C:\\Users\\leand\\.nuget\\packages\\microsoft.windowsdesktop.app.ref\\9.0.23\\microsoft.windowsdesktop.app.ref.9.0.23.nupkg.sha512",
+    "C:\\Users\\leand\\.nuget\\packages\\microsoft.aspnetcore.app.ref\\9.0.23\\microsoft.aspnetcore.app.ref.9.0.23.nupkg.sha512",
+    "C:\\Users\\leand\\.nuget\\packages\\microsoft.netcore.app.host.win-x64\\9.0.23\\microsoft.netcore.app.host.win-x64.9.0.23.nupkg.sha512"
   ],
   "logs": [
     {
       "code": "NU1603",
       "level": "Warning",
-      "message": "BlazorServerCms depends on Google.Apis.YouTube.v3 (>= 1.68.0) but Google.Apis.YouTube.v3 1.68.0 was not found. Google.Apis.YouTube.v3 1.68.0.3394 was resolved instead.",
+      "message": "BlazorServerCms depende de Google.Apis.YouTube.v3 (>= 1.68.0), mas Google.Apis.YouTube.v3 1.68.0 não foi encontrado. Google.Apis.YouTube.v3 1.68.0.3394 foi resolvido em vez disso.",
       "projectPath": "C:\\projetos\\porjeto2\\BlazorServerCms\\BlazorServerCms.csproj",
       "warningLevel": 1,
       "filePath": "C:\\projetos\\porjeto2\\BlazorServerCms\\BlazorServerCms.csproj",
       "libraryId": "Google.Apis.YouTube.v3",
+      "targetGraphs": [
+        "net9.0"
+      ]
+    },
+    {
+      "code": "NU1903",
+      "level": "Warning",
+      "message": "O pacote 'Microsoft.AspNetCore.SignalR.StackExchangeRedis' 9.0.1 tem uma alta vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-wr8v-9x5q-ggcm",
+      "projectPath": "C:\\projetos\\porjeto2\\BlazorServerCms\\BlazorServerCms.csproj",
+      "warningLevel": 1,
+      "filePath": "C:\\projetos\\porjeto2\\BlazorServerCms\\BlazorServerCms.csproj",
+      "libraryId": "Microsoft.AspNetCore.SignalR.StackExchangeRedis",
       "targetGraphs": [
         "net9.0"
       ]

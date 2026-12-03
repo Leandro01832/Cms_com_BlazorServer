@@ -18,7 +18,8 @@ namespace business.business.sistema
         public DateTime DataCriacao { get; set; }
         public Int64? LivroId { get; set; } = null;
         public virtual Livro? Livro { get; set; }
-            
+        public Int64? PortalId { get; set; } 
+        public virtual Portal? Portal { get; set; }
         public bool Ativo { get; set; }
 
         public Criterio()

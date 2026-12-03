@@ -1,11 +1,11 @@
 WITH SequenciaCorreta AS (
     SELECT 
-        id,
+        Id,
         -- Pega o valor do ID 99 (que � 98) e soma a posi��o na fila
        -- 67
        --  + 
         ROW_NUMBER() OVER (order by id ) as valor_sequencial
-    FROM Content 
+    FROM Filtro 
     WHERE Versiculo is not null
     -- and Discriminator = 'Chave'
 )
