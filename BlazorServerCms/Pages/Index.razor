@@ -13,6 +13,8 @@
 @inject N8nService N8nService
 @inject IDbContextFactory<ApplicationDbContext> DbFactory
 
+@inject IWebHostEnvironment Env
+
 <PageTitle>Instagleo</PageTitle>
 
 @BarraPesquisaCriterios
@@ -245,9 +247,10 @@
     {
         <img src="/story.jpg" style="width:80%; margin-top: 1%;" />
     }
-    else if(portal != null && portal.Html != null)
+    else if(portal != null && markup.Value != null)
     {
         @markup
+            
     }
     else
     {
@@ -339,6 +342,7 @@
     private Livro livro = null;    
     private bool isFollowing = false;    
     private string ocultar = "1";     
+    private string result = "1";     
     private bool variasPalavras = false;    
     HashSet<string> termosValidos = null;
     HashSet<string> stopWords = null;
@@ -367,6 +371,19 @@
             nomeLivro = portal.Nome;
             
         }  
+
+        if(portal.Html == null)
+            {
+                var filePath = Path.Combine(Env.WebRootPath, portal.Pasta!, portal.Arquivo!);
+
+                if (File.Exists(filePath))
+                {
+                    var result = await File.ReadAllTextAsync(filePath);
+                    markup = new MarkupString(result);
+                }     
+            
+            }  
+
         try
         {
             repositoryPagina.CapituloLivro = 1;
@@ -458,17 +475,15 @@
     {
         var authState = await AuthenticationStateProvider
         .GetAuthenticationStateAsync();
-        var user = authState.User;
-        
-         
+        var user = authState.User;         
         
          portais = await ExecuteDbContextAsync(async (ctx) => 
          await ctx.Portal!.ToListAsync()); 
 
             portal = await ExecuteDbContextAsync(async (ctx) => 
          await ctx.Portal! 
-            .FirstOrDefaultAsync(f => f.Id == portais.First().Id));          
-        
+            .FirstOrDefaultAsync(f => f.Id == portais.First().Id));   
+
         if(user.Identity.IsAuthenticated)
         {
             UsuarioAutenticado = await userManager.GetUserAsync(user)!;

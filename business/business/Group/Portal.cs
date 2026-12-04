@@ -17,6 +17,8 @@ namespace business.business.Group
         public string? CorSecundaria { get; set; }
         public string? CorTerciaria { get; set; }
         public string? CorQuaternaria { get; set; }
+        public string? Pasta { get; set; }
+        public string? Arquivo { get; set; }
 
         public int PosicaoTop { get; set; }
         public int PosicaoLeft { get; set; }
