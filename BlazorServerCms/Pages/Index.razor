@@ -17,11 +17,13 @@
 
 <PageTitle>Instagleo</PageTitle>
 
-@BarraPesquisaCriterios
+
 
 <div class="container">
 
-<div class="stories">
+    @if(indicePortal == 0)
+    {
+        <div class="stories">
 
     <div id="carouselIndicators" bs-pause="false">
 
@@ -88,12 +90,12 @@
                                             </div>
                                         </a>
                                         | °|
-                                         @if(item.user.UserProfile.FirstOrDefault(p => p.Ativo) != null)
-                                         {
-                                             <a onclick="@(() => portalEscolhido = item.user.UserProfile.First(p => p.Ativo).PortalId)">
-                                             <img src="/porta.gif" width="30" />
-                                             </a>
-                                         }       
+                                         @if (item.user.UserProfile.FirstOrDefault(p => p.Ativo) != null)
+                                        {
+                                            <a href="#" @onclick="@(() => EscolherPortal(item))" @onclick:preventDefault>
+                                                <img src="/porta.gif" width="70" />
+                                            </a>
+                                        }     
                                     </h6>
                                 </div>
 
@@ -106,9 +108,7 @@
                         <div class="carousel-item"> 
 
                             @foreach (var item in array[i])
-                            {
-                                
-
+                            { 
                                 <div class="story" title="A descrição da story esta aqui!!!">
                                     <h6>
                                         <a onclick="@(() => navigation.NavigateTo($"/{item.user.UserName}"))">
@@ -146,22 +146,20 @@
 
                                             }
                                         </a>
-                                        | |
-                                         @if(item.user.UserProfile.FirstOrDefault(p => p.Ativo) != null)
-                                         {
-                                             <a onclick="@(() => portalEscolhido = item.user.UserProfile.First(p => p.Ativo).PortalId)">
-                                             <img src="/porta.gif" width="30" />                                             
-                                             </a>
-                                         } 
+                                        | °|
+                                         @if (item.user.UserProfile.FirstOrDefault( p => p.Ativo) != null)
+                                                {
+                                                    <a href="#" @onclick="@(() => EscolherPortal(item))" @onclick:preventDefault>
+                                                         <img src="/porta.gif" width="70" />
+                                                    </a>
+                                                }
                                     </h6>
                                 </div> 
-
                             }
 
                         </div> 
                     }
-
-
+                    
                 }
 
         </div>
@@ -178,15 +176,21 @@
         </a>
 
     </div>
+    <br />
+    <br />
+    <br />
+    <br />
+    <br />
+    <br />
    
     <div class="info">
-<button class="btn btn-primary" type="button" @onclick="StartTour">Start Tour</button>
+    <button class="btn btn-primary" type="button" @onclick="StartTour">Start Tour</button>
 
-    @* @markup2 *@
+        @* @markup2 *@
 
-    <p>
-        Portais: @portais.Count
-    </p>
+        <p>
+            Portais: @portais.Count
+        </p>
 
     
 
@@ -210,58 +214,56 @@
 
 
    
-</div>
+        </div>
 
-    <div class="usuarios">
+        <div class="usuarios">
 
-        <b>Sugestões para você</b>
-        <a href="/paraseguir" >ver tudo</a>
+            <b>Sugestões para você</b>
+            <a href="/paraseguir" >ver tudo</a>
 
-        @if(usersSeguindo != null)
-        @for(var i = 0; i < usersSeguindo.Length; i++)
-        {
-            
-            var item = usersSeguindo[i];
-             // Captura o objeto atual isoladamente
+            @if(usersSeguindo != null)
+            @for(var i = 0; i < usersSeguindo.Length; i++)
+            {
+                
+                var item = usersSeguindo[i];
+                // Captura o objeto atual isoladamente
 
-            <div class="user">
-                @if(item != null && item.user != null)
-                {
-                    <div class="user">
-                        @item.user.UserName
-                        <button class="btn @(item.seguindo ? "btn-following" : "btn-follow")" 
-                                @onclick="@(() => HandleFollowToggle(item.user))">
-                            @(item.seguindo ? "Seguindo" : "Seguir")
-                        </button>
-                    </div> 
-                }
-            </div>
-        }
-    </div>
-    
-
-<div class="apresentacao" style="margin-left: 50px;">
-
-
-    @if(nomeLivro == null)
-    {
-        <img src="/story.jpg" style="width:80%; margin-top: 1%;" />
-    }
-    else if(portal != null && markup.Value != null)
-    {
-        @markup
-            
+                <div class="user">
+                    @if(item != null && item.user != null)
+                    {
+                        <div class="user">
+                            @item.user.UserName
+                            <button class="btn @(item.seguindo ? "btn-following" : "btn-follow")" 
+                                    @onclick="@(() => HandleFollowToggle(item.user))">
+                                @(item.seguindo ? "Seguindo" : "Seguir")
+                            </button>
+                        </div> 
+                    }
+                </div>
+            }
+        </div>
+        <img src="/story.jpg" style="width:50%; " />
     }
     else
     {
-        <div style="text-align:center;">
-            <h1>Livro não encontrado</h1>
+        @BarraPesquisaCriterios
+        <div class="apresentacao" style="margin-left: 50px;">
+
+           
+            @if(portal != null && markup.Value != null)
+            {
+                @markup
+                    
+            }
+            else
+            {
+                <div style="text-align:center;">
+                    <h1>Livro não encontrado</h1>
+                </div>
+            }
         </div>
     }
-</div>
-
-
-
+    
 </div>
 
 <GuidedTour TourId="FormGuidedTour" OverlayEnabled="true">
@@ -325,7 +327,7 @@
 
     [Parameter] public string? nomeLivro { get; set; } = null;
     [Parameter] public string? indice { get; set; }
-    [Parameter] public int indicePortal { get; set; } = 1;
+    [Parameter] public int indicePortal { get; set; } = 0;
     //public string? Query { get; set; }
     public string? Usuario { get; set; }
     List<SubFiltro>? filtros = new List<SubFiltro>();
@@ -348,10 +350,8 @@
     HashSet<string> stopWords = null;
      ClaimsPrincipal user = null;
      UserModelSeguindo[] usersSeguindo = null;
-
     
-
-   private async Task<T> ExecuteDbContextAsync<T>(Func<ApplicationDbContext, Task<T>> action)
+    private async Task<T> ExecuteDbContextAsync<T>(Func<ApplicationDbContext, Task<T>> action)
     {
         using var context = await DbFactory.CreateDbContextAsync();
         return await action(context);
@@ -1012,7 +1012,16 @@
             }
         });
     }
-
+        
+    private void EscolherPortal(UserModelLive item)
+    {
+        Console.WriteLine("Clicou em EscolherPortal");
+        portal = portais.FirstOrDefault(p => p.Id == 
+        item.user.UserProfile.FirstOrDefault(p => p.Ativo).PortalId);
+        indicePortal = portais.IndexOf(portal) + 1;  
+        navigation.NavigateTo($"/portal/{indicePortal}");      
+    }
+      
     public class UserModelLive
     {
         public UserModel user;
