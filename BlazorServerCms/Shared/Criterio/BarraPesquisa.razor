@@ -532,8 +532,12 @@
             string comp = "";
             string url = "";
             var itemContent = 1;
+            var i = await Context.SubFiltro
+            .Include(s => s.Portal)
+            .Include(s => s.Livro)
+            .FirstAsync(s => s.Id == item.Id);
             var str = await ExecuteDbContextAsync(async (ctx) => 
-             ctx.Story!.First(s => s.Id == item.Portal!.StoryId));
+             ctx.Story!.First(s => s.Id == i.Portal!.StoryId));
            var count = repository.random.Next(1, item.Pagina
                 .Select(p => p.Content).Where(c => c.GetType() == typeof(Page)).Count());
 
@@ -556,10 +560,10 @@
                     ch = (Chave)f.Criterio.Content!;
                 }
 
-                if(item.Livro == null && ch != null)
+                if(i.Livro == null && ch != null)
                     url = $"/renderizar/page/{str.Capitulo}/{ch.Versiculo}/{itemContent}/{item.PortalId}/{comp}";
                 else
-                url = $"/renderizar/page/{item.Livro!.Nome}/{str.Capitulo}/{ch.Versiculo}/{itemContent}/{item.PortalId}/{comp}";
+                url = $"/renderizar/page/{i.Livro!.Nome}/{str.Capitulo}/{ch.Versiculo}/{itemContent}/{item.PortalId}/{comp}";
 
                     if(!string.IsNullOrEmpty(url))
                     await js!.InvokeAsync<object>("AcessarSites", $"{url}");
@@ -584,10 +588,10 @@
                     .FirstOrDefault(s => s.FiltroId == fil2.Id));
                     ch = (Chave)f.Criterio.Content!;
                 }
-                 if(item.Livro == null && ch != null)
+                 if(i.Livro == null && ch != null)
                     url = $"/renderizar/page{item.Id}/{str.Capitulo}/{ch.Versiculo}/0/{item.PortalId}/{comp}";
                 else
-                url = $"/renderizar/page{item.Id}/{item.Livro!.Nome}/{str.Capitulo}/{ch.Versiculo}/0/{item.PortalId}/{comp}";
+                url = $"/renderizar/page{item.Id}/{i.Livro!.Nome}/{str.Capitulo}/{ch.Versiculo}/0/{item.PortalId}/{comp}";
 
                     if(!string.IsNullOrEmpty(url))
                     await js!.InvokeAsync<object>("AcessarSites", $"{url}");

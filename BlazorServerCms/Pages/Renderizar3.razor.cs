@@ -218,22 +218,6 @@ namespace BlazorCms.Client.Pages
            .Where(c => c.LivroId == (livro != null ? livro.Id : null))
            .ToListAsync();
 
-            var result = await Context.SubFiltro!
-               .Include(p => p.Portal)!
-               .Include(p => p.Criterio)!
-               .ThenInclude(p => p.Content)!
-               .Include(p => p.Criterio)!
-               .ThenInclude(p => p.Filtro)!
-               .Where(f => f.LivroId == (livro != null ? livro.Id : null) &&
-               f.UltimaPasta &&
-               f.Portal!.StoryId == _story.Id && f.PortalId == Portal)
-               .ToListAsync();
-
-             UltimasPastas = result
-           .OrderBy(s => s.CamadaId)
-           .OrderBy(s => s.FiltroId)
-           .ToList();
-
 
             var result2 = await Context.SubFiltro!
             .Include(p => p.Portal)!
@@ -245,14 +229,20 @@ namespace BlazorCms.Client.Pages
             .Include(p => p.Pagina)!
             .ThenInclude(p => p.Content)!
             .Where(f => f.LivroId == (livro != null ? livro.Id : null) &&
-            !f.UltimaPasta &&
             f.Portal!.StoryId == _story.Id &&
             f.Pagina.Count > 0 && f.PortalId == Portal)
             .ToListAsync();
 
             listaFiltro = result2
+            .Where(f => !f.UltimaPasta)
            .OrderBy(s => s.CamadaId)
            .OrderBy(s => s.FiltroId)
+            .ToList();
+
+            UltimasPastas = listaFiltro
+            .Where(f => f.UltimaPasta)
+            .OrderBy(s => s.CamadaId)
+            .OrderBy(s => s.FiltroId)
             .ToList();
 
 
