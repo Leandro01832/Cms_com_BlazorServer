@@ -3,7 +3,7 @@
 @inject IDbContextFactory<ApplicationDbContext> DbFactory
 @inject NavigationManager Navigation
 
-<div class="container mt-4">
+<div class="container mt-4" style="margin-left: 50px;">
 	<h3>Novo Portal</h3>
 
 	@if (stories == null)
@@ -53,6 +53,31 @@
 					<label class="form-label" for="corQuaternaria">Cor quaternária</label>
 					<InputText id="corQuaternaria" @bind-Value="portal.CorQuaternaria" class="form-control" placeholder="#000000" />
 				</div>
+				<div class="col-md-3 mb-3">
+					<label class="form-label" for="pasta">Pasta</label>
+					<InputText id="pasta" @bind-Value="portal.Pasta" class="form-control" placeholder="Nome da pasta" />
+				</div>
+				<div class="col-md-3 mb-3">
+					<label class="form-label" for="arquivo">Arquivo</label>
+					<InputText id="arquivo" @bind-Value="portal.Arquivo" class="form-control" placeholder="Nome do arquivo" />
+				</div>
+				<div class="col-md-3 mb-3">
+					<label class="form-label" for="posicaoTop">Posição Top</label>
+					<input id="posicaoTop" type="number" @bind-value="@portal.PosicaoTop"
+					@bind-value:event="oninput" class="form-control" placeholder="posição top do input" />
+				</div>
+				<div class="col-md-3 mb-3">
+					<label class="form-label" for="posicaoLeft">Posição Left</label>
+					<input id="posicaoLeft" type="number" @bind-value="@portal.PosicaoLeft"
+					@bind-value:event="oninput" class="form-control" placeholder="posição left do input" />
+				</div>
+				<div class="col-md-3 mb-3">
+					<label class="form-label" for="width">Largura</label>
+					<input id="width" type="number" min="200" step="any"  @bind-value="@portal.Width"
+					@bind-value:event="oninput" class="form-control" placeholder="largura do input" />
+				</div>
+
+
 			</div>
 
 			<div class="mb-3">

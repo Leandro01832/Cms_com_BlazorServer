@@ -25,40 +25,106 @@
     {
         <div class="stories">
 
-    <div id="carouselIndicators" bs-pause="false">
+        <div id="carouselIndicators" bs-pause="false">
 
-        <div class="carousel-inner">
+            <div class="carousel-inner">
 
-            @if(array != null)
-                for (var i = 0; i < array.Length; i++)
-                {
-                    @if (i == 0)
+                @if(array != null)
+                    for (var i = 0; i < array.Length; i++)
                     {
+                        @if (i == 0)
+                        {
 
-                        <div class="carousel-item ativo">
+                            <div class="carousel-item ativo">
 
-                            @foreach (var item in array[i])
-                            {
-                                
+                                @foreach (var item in array[i])
+                                {
+                                    
 
-                                <div class="story">
-                                    <h6>
-                                        <a onclick="@(() => navigation.NavigateTo($"/{item.user.UserName}"))">
-                                            <div class="circuloNewStory">
+                                    <div class="story">
+                                        <h6>
+                                            <a onclick="@(() => navigation.NavigateTo($"/{item.user.UserName}"))">
+                                                <div class="circuloNewStory">
 
-                                                <div class="circulo4">
-                                                    <div class="circulo5">
+                                                    <div class="circulo4">
+                                                        <div class="circulo5">
 
-                                                        @if (item != null && item.user != null && item.user.Image != null
-                                                         && item.user.Image.StartsWith("http://") ||
-                                                        item != null && item.user != null && item.user.Image != null
-                                                        && item.user.Image.StartsWith("https://"))
-                                                        {
-                                                            @* Foto de provedor externo (Google, OAuth, etc.) *@
-                                                            <img src="@item.user.Image" class="ImgUser" alt="Foto de perfil" />
-                                                        }                
-                                                        else
-                                                        if (item != null && item.user.Image != null)
+                                                            @if (item != null && item.user != null && item.user.Image != null
+                                                            && item.user.Image.StartsWith("http://") ||
+                                                            item != null && item.user != null && item.user.Image != null
+                                                            && item.user.Image.StartsWith("https://"))
+                                                            {
+                                                                @* Foto de provedor externo (Google, OAuth, etc.) *@
+                                                                <img src="@item.user.Image" class="ImgUser" alt="Foto de perfil" />
+                                                            }                
+                                                            else
+                                                            if (item != null && item.user.Image != null)
+                                                            {
+                                                                <img src="ImgUser/usuario-@(item.user.UserName)-@(item.user.Image)" class="ImgUser">
+                                                            }
+                                                            else
+                                                            {
+                                                                <img src="ImgUser/padrao.jpg" class="ImgUser">
+
+                                                            }
+
+
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="desc">
+
+                                                    @if (item.live)
+                                                    {
+                                                            <div class="aovivo">
+                                                                <p  > Ao Vivo</p>
+                                                            </div>
+                                                        <p>@descUser(item.user.UserName)</p>
+                                                    }
+                                                    else
+                                                    {
+                                                        <p> @descUser(item.user.UserName) </p>
+
+                                                    }
+
+                                                </div>
+                                            </a>
+                                        </h6>
+
+                                        
+                                        
+                                            
+                                            @if (item.user.UserProfile.FirstOrDefault(p => p.Ativo) != null)
+                                            {
+                                                 <a href="#" @onclick="@( () => VisualizarUsuarios(item))" @onclick:preventDefault>
+                                                    | °|
+                                                </a>
+                                                <a href="#" @onclick="@( () => EscolherPortal(item))" @onclick:preventDefault style="margin-left: 10px;">
+                                                    <img src="/porta.gif" width="50" />
+                                                </a>
+                                            }     
+                                        
+                                    </div>
+
+                                }
+
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="carousel-item"> 
+
+                                @foreach (var item in array[i])
+                                { 
+                                    <div class="story" title="A descrição da story esta aqui!!!">
+                                        <h6>
+                                            <a onclick="@(() => navigation.NavigateTo($"/{item.user.UserName}"))">
+
+                                                <div class="circulo">
+                                                    <div class="circulo2">                                               
+                                                    
+                                                        
+                                                        @if (item != null && item.user.Image != null)
                                                         {
                                                             <img src="ImgUser/usuario-@(item.user.UserName)-@(item.user.Image)" class="ImgUser">
                                                         }
@@ -67,18 +133,18 @@
                                                             <img src="ImgUser/padrao.jpg" class="ImgUser">
 
                                                         }
-
-
+                                                
+                                                    
                                                     </div>
+                                            
+                                                
                                                 </div>
-                                            </div>
-                                            <div class="desc">
 
-                                                @if (item.live)
+                                                @if(item.live)
                                                 {
-                                                        <div class="aovivo">
-                                                            <p  > Ao Vivo</p>
-                                                        </div>
+                                                    <div class="aovivo">
+                                                    <p> Ao Vivo</p>
+                                                    </div>
                                                     <p>@descUser(item.user.UserName)</p>
                                                 }
                                                 else
@@ -86,84 +152,29 @@
                                                     <p> @descUser(item.user.UserName) </p>
 
                                                 }
-
-                                            </div>
-                                        </a>
-                                        | °|
-                                         @if (item.user.UserProfile.FirstOrDefault(p => p.Ativo) != null)
-                                        {
-                                            <a href="#" @onclick="@(() => EscolherPortal(item))" @onclick:preventDefault>
-                                                <img src="/porta.gif" width="70" />
                                             </a>
-                                        }     
-                                    </h6>
-                                </div>
-
-                            }
-
-                        </div>
-                    }
-                    else
-                    {
-                        <div class="carousel-item"> 
-
-                            @foreach (var item in array[i])
-                            { 
-                                <div class="story" title="A descrição da story esta aqui!!!">
-                                    <h6>
-                                        <a onclick="@(() => navigation.NavigateTo($"/{item.user.UserName}"))">
-
-                                            <div class="circulo">
-                                                <div class="circulo2">                                               
-                                                   
-                                                    
-                                                    @if (item != null && item.user.Image != null)
-                                                    {
-                                                        <img src="ImgUser/usuario-@(item.user.UserName)-@(item.user.Image)" class="ImgUser">
-                                                    }
-                                                    else
-                                                    {
-                                                        <img src="ImgUser/padrao.jpg" class="ImgUser">
-
-                                                    }
-                                               
-                                                
-                                                </div>
+                                        </h6>
                                            
-                                            
-                                            </div>
+                                            @if (item.user.UserProfile.FirstOrDefault( p => p.Ativo) != null)
+                                                    {
+                                                         <a href="#" @onclick="@( () => VisualizarUsuarios(item))" @onclick:preventDefault>
+                                                         | °|
+                                                        </a>
+                                                        <a href="#" @onclick="@( () => EscolherPortal(item))" @onclick:preventDefault style="margin-left: 10px;">
+                                                            <img src="/porta.gif" width="50" />
+                                                        </a>
+                                                    }
+                                        
+                                    </div> 
+                                }
 
-                                            @if(item.live)
-                                            {
-                                                <div class="aovivo">
-                                                <p> Ao Vivo</p>
-                                                </div>
-                                                <p>@descUser(item.user.UserName)</p>
-                                            }
-                                            else
-                                            {
-                                                <p> @descUser(item.user.UserName) </p>
-
-                                            }
-                                        </a>
-                                        | °|
-                                         @if (item.user.UserProfile.FirstOrDefault( p => p.Ativo) != null)
-                                                {
-                                                    <a href="#" @onclick="@(() => EscolherPortal(item))" @onclick:preventDefault>
-                                                         <img src="/porta.gif" width="70" />
-                                                    </a>
-                                                }
-                                    </h6>
-                                </div> 
-                            }
-
-                        </div> 
+                            </div> 
+                        }
+                        
                     }
-                    
-                }
 
+            </div>
         </div>
-    </div>
 
     <div class="botoes">
         <a class="prev btn btn-dark" onclick="@(async() => {await js!.InvokeAsync<object>("slideAnterior", $"");})">
@@ -176,12 +187,7 @@
         </a>
 
     </div>
-    <br />
-    <br />
-    <br />
-    <br />
-    <br />
-    <br />
+    
    
     <div class="info">
     <button class="btn btn-primary" type="button" @onclick="StartTour">Start Tour</button>
@@ -191,6 +197,11 @@
         <p>
             Portais: @portais.Count
         </p>
+
+        @if(usuarios != null && totalUsers != usuarios.Count)
+        {
+            <a href="#" @onclick="@Limpar" class="btn btn-primary" >  Clear  </a>
+        }
 
     
 
@@ -242,6 +253,7 @@
                 </div>
             }
         </div>
+        
         <img src="/story.jpg" style="width:50%; " />
     }
     else
@@ -344,7 +356,8 @@
     private Livro livro = null;    
     private bool isFollowing = false;    
     private string ocultar = "1";     
-    private string result = "1";     
+    private string result = "1";  
+    private int totalUsers = 0;   
     private bool variasPalavras = false;    
     HashSet<string> termosValidos = null;
     HashSet<string> stopWords = null;
@@ -416,58 +429,58 @@
             repositoryPagina!.QuantDivCriterio = await repositoryPagina.marcarIndice(true, js);  
 
             if (firstRender)
-        {
-            try
             {
-                if(usuarios == null)
-                    usuarios =
-                     await ExecuteDbContextAsync(async (ctx) => await ctx.Users.ToListAsync());
-                string? num = await js.InvokeAsync<string>("retornarlargura", "url");
-                var largura = double.Parse(num);
-
-                if (largura > 200 && largura < 300)
-                    itens = 2;
-                else if (largura > 300 && largura < 400)
-                    itens = 3;
-                else if (largura > 400 && largura < 500)
-                    itens = 4;
-                else itens = 6;
-
-                if(itens < 6)
+                try
                 {
-                    lacos = usuarios.Count / itens;
-                    var resto = usuarios.Count % itens;
-                    if (resto != 0) lacos++;
-                    array = new List<UserModelLive>[lacos];
+                    if(usuarios == null)
+                        usuarios =
+                        await ExecuteDbContextAsync(async (ctx) => await ctx.Users.ToListAsync());
+                    string? num = await js.InvokeAsync<string>("retornarlargura", "url");
+                    var largura = double.Parse(num);
 
-                        usuarios2.Clear();
-                        foreach(var item2 in usuarios.ToList())
-                        if(!verificarLive(item2))
-                        usuarios2.Add(item2);
-                        else
-                        {
-                        usuarios2.Reverse();
-                        usuarios2.Add(item2);
-                        usuarios2.Reverse();
+                    if (largura > 200 && largura < 300)
+                        itens = 2;
+                    else if (largura > 300 && largura < 400)
+                        itens = 3;
+                    else if (largura > 400 && largura < 500)
+                        itens = 4;
+                    else itens = 6;
 
-                        }
-
-                    for (var i = 0; i < array.Length; i++)
+                    if(itens < 6)
                     {
-                        array[i] = new List<UserModelLive>();
-                        foreach(var item in usuarios2.Skip(itens * i).Take(itens).ToList())
-                        array[i].Add( new UserModelLive{ user = item, live = verificarLive(item) });
+                        lacos = usuarios.Count / itens;
+                        var resto = usuarios.Count % itens;
+                        if (resto != 0) lacos++;
+                        array = new List<UserModelLive>[lacos];
+
+                            usuarios2.Clear();
+                            foreach(var item2 in usuarios.ToList())
+                            if(!verificarLive(item2))
+                            usuarios2.Add(item2);
+                            else
+                            {
+                            usuarios2.Reverse();
+                            usuarios2.Add(item2);
+                            usuarios2.Reverse();
+
+                            }
+
+                        for (var i = 0; i < array.Length; i++)
+                        {
+                            array[i] = new List<UserModelLive>();
+                            foreach(var item in usuarios2.Skip(itens * i).Take(itens).ToList())
+                            array[i].Add( new UserModelLive{ user = item, live = verificarLive(item) });
+                        }
                     }
+
+
+
                 }
+                catch (Exception ex)
+                {
 
-
-
-            }
-            catch (Exception ex)
-            {
-
-            }
-        }    
+                }
+            }    
             
         }
 
@@ -540,7 +553,7 @@
          *@
 
 
-        
+
 
         stopWords = new HashSet<string>(StringComparer.OrdinalIgnoreCase) 
     { 
@@ -570,6 +583,9 @@
        .Include(u => u.conteudos)
        .Include(u => u.UserProfile)
        .ToListAsync());
+
+        totalUsers = usuarios.Count;
+
         usuarios2 = new List<UserModel>();
         lacos = usuarios.Count / itens;
         var resto = usuarios.Count % itens;
@@ -596,7 +612,7 @@
                 array[i].Add( new UserModelLive{ user = item, live = verificarLive(item) });
         }     
 
-        
+
 
         if(portal != null)
         {
@@ -658,17 +674,17 @@
         {
             if (!string.IsNullOrEmpty(Query))
             {
-                 if(filtros2.Count == 0 || filtros2.First().PortalId != portal.Id)
-                     filtros2 = await ExecuteDbContextAsync(async (ctx) => 
-                    await ctx.SubFiltro!           
-                        .Include(f => f.Criterio)!
-                        .ThenInclude(f => f.Content)
-                        .Include(f => f.Pagina)!
-                        .ThenInclude(f => f.Content)
-                        .Where(f => f.PortalId == portal.Id && f.Pagina.Count > 0)
-                        .OrderBy(f => f.CamadaId)
-                        .OrderBy(f => f.FiltroId)
-                        .ToListAsync()); 
+                if(filtros2.Count == 0 || filtros2.First().PortalId != portal.Id)
+                    filtros2 = await ExecuteDbContextAsync(async (ctx) => 
+                   await ctx.SubFiltro!           
+                       .Include(f => f.Criterio)!
+                       .ThenInclude(f => f.Content)
+                       .Include(f => f.Pagina)!
+                       .ThenInclude(f => f.Content)
+                       .Where(f => f.PortalId == portal.Id && f.Pagina.Count > 0)
+                       .OrderBy(f => f.CamadaId)
+                       .OrderBy(f => f.FiltroId)
+                       .ToListAsync()); 
 
                 string teste = "";
                 if(Query.Contains("-"))
@@ -684,7 +700,7 @@
                 }
                 else
                 {
-                   
+
                     filtros.Clear();
                     var l = filtros2
                     .Where(f => f.Nome.ToLower()
@@ -1012,7 +1028,7 @@
             }
         });
     }
-        
+
     private void EscolherPortal(UserModelLive item)
     {
         Console.WriteLine("Clicou em EscolherPortal");
@@ -1021,7 +1037,131 @@
         indicePortal = portais.IndexOf(portal) + 1;  
         navigation.NavigateTo($"/portal/{indicePortal}");      
     }
-      
+
+    private async Task VisualizarUsuarios(UserModelLive item)
+    {
+        portal = portais.FirstOrDefault(p => p.Id == 
+        item.user.UserProfile.FirstOrDefault(p => p.Ativo).PortalId);
+
+
+        usuarios = await ExecuteDbContextAsync(async (ctx) =>
+        await ctx.Users
+       .Include(u => u.conteudos)
+       .Include(u => u.UserProfile)
+       .Where(u => u.UserProfile.Any(p => p.Ativo &&
+        p.PortalId == portal.Id))
+       .ToListAsync());
+
+       try
+                {
+                    if(usuarios.Count == 0)
+                        usuarios =
+                        await ExecuteDbContextAsync(async (ctx) => await ctx.Users.ToListAsync());
+                    string? num = await js.InvokeAsync<string>("retornarlargura", "url");
+                    var largura = double.Parse(num);
+
+                    if (largura > 200 && largura < 300)
+                        itens = 2;
+                    else if (largura > 300 && largura < 400)
+                        itens = 3;
+                    else if (largura > 400 && largura < 500)
+                        itens = 4;
+                    else itens = 6;
+
+                    if(itens <= 6)
+                    {
+                        lacos = usuarios.Count / itens;
+                        var resto = usuarios.Count % itens;
+                        if (resto != 0) lacos++;
+                        array = new List<UserModelLive>[lacos];
+
+                            usuarios2.Clear();
+                            foreach(var item2 in usuarios.ToList())
+                            if(!verificarLive(item2))
+                            usuarios2.Add(item2);
+                            else
+                            {
+                            usuarios2.Reverse();
+                            usuarios2.Add(item2);
+                            usuarios2.Reverse();
+
+                            }
+
+                        for (var i = 0; i < array.Length; i++)
+                        {
+                            array[i] = new List<UserModelLive>();
+                            foreach(var ite in usuarios2.Skip(itens * i).Take(itens).ToList())
+                            array[i].Add( new UserModelLive{ user = ite, live = verificarLive(ite) });
+                        }
+                    }
+
+
+
+                }
+                catch (Exception ex)
+                {
+
+                }
+
+       StateHasChanged();
+    }
+
+    private async Task Limpar()
+    {
+        usuarios = await ExecuteDbContextAsync(async (ctx) =>
+        await ctx.Users
+       .Include(u => u.conteudos)
+       .Include(u => u.UserProfile)
+       .ToListAsync());
+
+       try
+                {
+                    string? num = await js.InvokeAsync<string>("retornarlargura", "url");
+                    var largura = double.Parse(num);
+
+                    if (largura > 200 && largura < 300)
+                        itens = 2;
+                    else if (largura > 300 && largura < 400)
+                        itens = 3;
+                    else if (largura > 400 && largura < 500)
+                        itens = 4;
+                    else itens = 6;
+
+                    if(itens <= 6)
+                    {
+                        lacos = usuarios.Count / itens;
+                        var resto = usuarios.Count % itens;
+                        if (resto != 0) lacos++;
+                        array = new List<UserModelLive>[lacos];
+
+                            usuarios2.Clear();
+                            foreach(var item2 in usuarios.ToList())
+                            if(!verificarLive(item2))
+                            usuarios2.Add(item2);
+                            else
+                            {
+                            usuarios2.Reverse();
+                            usuarios2.Add(item2);
+                            usuarios2.Reverse();
+
+                            }
+
+                        for (var i = 0; i < array.Length; i++)
+                        {
+                            array[i] = new List<UserModelLive>();
+                            foreach(var ite in usuarios2.Skip(itens * i).Take(itens).ToList())
+                            array[i].Add( new UserModelLive{ user = ite, live = verificarLive(ite) });
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+
+                }
+
+       StateHasChanged();
+    }
+
     public class UserModelLive
     {
         public UserModel user;
