@@ -544,15 +544,7 @@ window.Ocultar = (a) => {
         return "0";
 };
 
-window.sobrepor = (a) => {
-    const el = document.querySelector('Main');
-    if (!el) return;
 
-    
-        el.style.zIndex = a;
-   
-
-}
     
 
 window.helpersWebAuthn = {
