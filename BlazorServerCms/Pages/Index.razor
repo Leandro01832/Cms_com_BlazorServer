@@ -15,11 +15,19 @@
 
 @inject IWebHostEnvironment Env
 
+@layout MeuLayout
+
 <PageTitle>Instagleo</PageTitle>
 
 
 
+
+
 <div class="container">
+
+     <div class="sidebar">
+        <NavMenu />
+    </div>
 
     @if(indicePortal == 0)
     {
@@ -280,7 +288,7 @@
 
 <GuidedTour TourId="FormGuidedTour" OverlayEnabled="true">
    
-    <GuidedTourStep Title="acessando stories" StepName="Step2" TourStepSequence="2"
+    <GuidedTourStep Title="acessando stories" StepName="Step1" TourStepSequence="1"
     ElementSelector="[data-first]">
         <span>
             Seja Bem-vindo ao nosso sistema de compartilhamento de paginas.
@@ -305,6 +313,36 @@
     ElementSelector="[data-4]">
         <span>
             Compartilhe mais conteudos para capitulos e pastas.
+        </span>
+    </GuidedTourStep>
+    <GuidedTourStep Title="Sumário" StepName="Step5" TourStepSequence="5"
+    ElementSelector="[data-5]">
+        <span>
+            Visualize todos os capitulos dísponíveis no sumário.
+        </span>
+    </GuidedTourStep>
+    <GuidedTourStep Title="Estante" StepName="Step6" TourStepSequence="6"
+    ElementSelector="[data-6]">
+        <span>
+            Aqui você indica qual livro vai ser compartilhado.
+        </span>
+    </GuidedTourStep>
+    <GuidedTourStep Title="Configurações" StepName="Step7" TourStepSequence="7"
+    ElementSelector="[data-7]">
+        <span>
+            Configure filtros (pastas), conteudos e muito mais.
+        </span>
+    </GuidedTourStep>
+    <GuidedTourStep Title="Configurações" StepName="Step8" TourStepSequence="8"
+    ElementSelector="[data-8]">
+        <span>
+            Expanda a tela para melhor visualização de sua vitrine.
+        </span>
+    </GuidedTourStep>
+    <GuidedTourStep Title="Configurações" StepName="Step9" TourStepSequence="9"
+    ElementSelector="[data-9]">
+        <span>
+            Saia do modo vitrine clicando aqui.
         </span>
     </GuidedTourStep>
 </GuidedTour>
