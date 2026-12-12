@@ -86,6 +86,7 @@
         try 
         {
             // A classe Pagina já inicializa a Data como DateTime.Now no set do Html
+            novoConteudo.Html = buscarVideoId(novoConteudo.Html);
             context.Pagina.Add(novoConteudo);            
             await context.SaveChangesAsync();
 
@@ -206,5 +207,30 @@
 
     return null; // Se não encontrar o atributo title, retorna nulo em vez do HTML inteiro
 }
+
+ private string buscarVideoId(string? conteudoHtml)
+    {
+                        var arr = conteudoHtml!.Split("/");
+                     var   id_video = "";
+                        for (var index = 0; index < arr.Length; index++)
+                        {
+                            if (arr[index] == "embed" && conteudoHtml.Contains("?autoplay="))
+                            {
+                                var text = arr[index + 1];
+                                var arr2 = text.Split("?");
+                                id_video = arr2[0];
+                                break;
+                            }
+                            else if (arr[index] == "embed")
+                            {
+                                var text = arr[index + 1];
+                                var arr2 = text.Split('"');
+                                id_video = arr2[0];
+                                break;
+                            }
+                        }
+        return id_video;
+    }
+
 
 }

@@ -3,6 +3,7 @@
 @page "/livro/{nomeLivro}"
 @page "/{nomeLivro}/{capitulo:int}/{indice}"
 @page "/portal/{indicePortal:int}"
+@page "/portal-destino/{indicePortalDestino:int}"
 
 @inject NavigationManager navigation
 @inject RepositoryPagina repositoryPagina
@@ -261,8 +262,35 @@
                 </div>
             }
         </div>
+
+        <div class="portal" style="width: 500px; margin-top: 50px; margin-left: 60px;">
+            <InputCheckbox @bind-Value="destino" /> <label>Portal de destino</label>
+
+            <br />
+
+            @if(destino)
+            {
+            <input type="number" placeholder="portal de destino"
+             min="1" max="@portaisDestino.Count" @bind="indicePortalDestino"
+             style="width: 200px;" />
+            
+            }
+            else
+            {
+            <input type="number" placeholder="portal de origem"
+             min="1" max="@portais.Count" @bind="acessoPortal"
+             style="width: 200px;" />
+                
+            }
+
+            <a href="#" @onclick="@(() => AcessarPortal())" >
+                Acessar portal
+            </a>
+
+        </div>
+
         
-        <img data-first src="/story.jpg" style="width:50%; " />
+        <img data-first src="/story.jpg" style="width:40%; " />
     }
     else
     {
@@ -380,12 +408,15 @@
     [Parameter] public string? nomeLivro { get; set; } = null;
     [Parameter] public string? indice { get; set; }
     [Parameter] public int indicePortal { get; set; } = 0;
-    //public string? Query { get; set; }
+    [Parameter] public int indicePortalDestino { get; set; } = 0;
+
+    private int acessoPortal { get; set; } = 0;
     public string? Usuario { get; set; }
     List<SubFiltro>? filtros = new List<SubFiltro>();
     List<SubFiltro>? filtros2 = new List<SubFiltro>();
     List<FilterOption> options = new List<FilterOption>();        
     List<Portal> portais = new List<Portal>();        
+    List<Portal> portaisDestino = new List<Portal>();        
     private string comp = "comp";
     private MarkupString markup;
     private MarkupString markup2;
@@ -394,10 +425,11 @@
     private Portal portal = null;
     private long? portalEscolhido = null;
     private Livro livro = null;    
-    private bool isFollowing = false;    
+    private bool isFollowing = false;       
     private string ocultar = "1";     
     private string result = "1";  
     private int totalUsers = 0;   
+    private bool destino = false;    
     private bool variasPalavras = false;    
     HashSet<string> termosValidos = null;
     HashSet<string> stopWords = null;
@@ -530,12 +562,22 @@
         .GetAuthenticationStateAsync();
         var user = authState.User;         
         
-         portais = await ExecuteDbContextAsync(async (ctx) => 
-         await ctx.Portal!.ToListAsync()); 
-
             portal = await ExecuteDbContextAsync(async (ctx) => 
          await ctx.Portal! 
-            .FirstOrDefaultAsync(f => f.Id == portais.First().Id));   
+            .FirstOrDefaultAsync(f => f.Id == 2)); 
+
+         portais = await ExecuteDbContextAsync(async (ctx) => 
+         await ctx.Portal!
+         .Where(p => p.CidadeOrigem == portal.CidadeOrigem)
+         .OrderBy(p => p.Id)
+         .ToListAsync()); 
+
+
+         portaisDestino = await ExecuteDbContextAsync(async (ctx) => 
+         await ctx.Portal!
+         .Where(p => p.CidadeOrigem != portal.CidadeOrigem)
+         .OrderBy(p => p.Id)
+         .ToListAsync()); 
 
         if(user.Identity.IsAuthenticated)
         {
@@ -1075,58 +1117,58 @@
         p.PortalId == portal.Id))
        .ToListAsync());
 
-       try
-                {
-                    if(usuarios.Count == 0)
-                        usuarios =
-                        await ExecuteDbContextAsync(async (ctx) => await ctx.Users.ToListAsync());
-                    string? num = await js.InvokeAsync<string>("retornarlargura", "url");
-                    var largura = double.Parse(num);
+        try
+        {
+            if(usuarios.Count == 0)
+                usuarios =
+                await ExecuteDbContextAsync(async (ctx) => await ctx.Users.ToListAsync());
+            string? num = await js.InvokeAsync<string>("retornarlargura", "url");
+            var largura = double.Parse(num);
 
-                    if (largura > 200 && largura < 300)
-                        itens = 2;
-                    else if (largura > 300 && largura < 400)
-                        itens = 3;
-                    else if (largura > 400 && largura < 500)
-                        itens = 4;
-                    else itens = 6;
+            if (largura > 200 && largura < 300)
+                itens = 2;
+            else if (largura > 300 && largura < 400)
+                itens = 3;
+            else if (largura > 400 && largura < 500)
+                itens = 4;
+            else itens = 6;
 
-                    if(itens <= 6)
+            if(itens <= 6)
+            {
+                lacos = usuarios.Count / itens;
+                var resto = usuarios.Count % itens;
+                if (resto != 0) lacos++;
+                array = new List<UserModelLive>[lacos];
+
+                usuarios2.Clear();
+                foreach(var item2 in usuarios.ToList())
+                    if(!verificarLive(item2))
+                        usuarios2.Add(item2);
+                    else
                     {
-                        lacos = usuarios.Count / itens;
-                        var resto = usuarios.Count % itens;
-                        if (resto != 0) lacos++;
-                        array = new List<UserModelLive>[lacos];
+                        usuarios2.Reverse();
+                        usuarios2.Add(item2);
+                        usuarios2.Reverse();
 
-                            usuarios2.Clear();
-                            foreach(var item2 in usuarios.ToList())
-                            if(!verificarLive(item2))
-                            usuarios2.Add(item2);
-                            else
-                            {
-                            usuarios2.Reverse();
-                            usuarios2.Add(item2);
-                            usuarios2.Reverse();
-
-                            }
-
-                        for (var i = 0; i < array.Length; i++)
-                        {
-                            array[i] = new List<UserModelLive>();
-                            foreach(var ite in usuarios2.Skip(itens * i).Take(itens).ToList())
-                            array[i].Add( new UserModelLive{ user = ite, live = verificarLive(ite) });
-                        }
                     }
 
-
-
-                }
-                catch (Exception ex)
+                for (var i = 0; i < array.Length; i++)
                 {
-
+                    array[i] = new List<UserModelLive>();
+                    foreach(var ite in usuarios2.Skip(itens * i).Take(itens).ToList())
+                        array[i].Add( new UserModelLive{ user = ite, live = verificarLive(ite) });
                 }
+            }
 
-       StateHasChanged();
+
+
+        }
+        catch (Exception ex)
+        {
+
+        }
+
+        StateHasChanged();
     }
 
     private async Task Limpar()
@@ -1137,52 +1179,68 @@
        .Include(u => u.UserProfile)
        .ToListAsync());
 
-       try
-                {
-                    string? num = await js.InvokeAsync<string>("retornarlargura", "url");
-                    var largura = double.Parse(num);
+        try
+        {
+            string? num = await js.InvokeAsync<string>("retornarlargura", "url");
+            var largura = double.Parse(num);
 
-                    if (largura > 200 && largura < 300)
-                        itens = 2;
-                    else if (largura > 300 && largura < 400)
-                        itens = 3;
-                    else if (largura > 400 && largura < 500)
-                        itens = 4;
-                    else itens = 6;
+            if (largura > 200 && largura < 300)
+                itens = 2;
+            else if (largura > 300 && largura < 400)
+                itens = 3;
+            else if (largura > 400 && largura < 500)
+                itens = 4;
+            else itens = 6;
 
-                    if(itens <= 6)
+            if(itens <= 6)
+            {
+                lacos = usuarios.Count / itens;
+                var resto = usuarios.Count % itens;
+                if (resto != 0) lacos++;
+                array = new List<UserModelLive>[lacos];
+
+                usuarios2.Clear();
+                foreach(var item2 in usuarios.ToList())
+                    if(!verificarLive(item2))
+                        usuarios2.Add(item2);
+                    else
                     {
-                        lacos = usuarios.Count / itens;
-                        var resto = usuarios.Count % itens;
-                        if (resto != 0) lacos++;
-                        array = new List<UserModelLive>[lacos];
+                        usuarios2.Reverse();
+                        usuarios2.Add(item2);
+                        usuarios2.Reverse();
 
-                            usuarios2.Clear();
-                            foreach(var item2 in usuarios.ToList())
-                            if(!verificarLive(item2))
-                            usuarios2.Add(item2);
-                            else
-                            {
-                            usuarios2.Reverse();
-                            usuarios2.Add(item2);
-                            usuarios2.Reverse();
-
-                            }
-
-                        for (var i = 0; i < array.Length; i++)
-                        {
-                            array[i] = new List<UserModelLive>();
-                            foreach(var ite in usuarios2.Skip(itens * i).Take(itens).ToList())
-                            array[i].Add( new UserModelLive{ user = ite, live = verificarLive(ite) });
-                        }
                     }
-                }
-                catch (Exception ex)
+
+                for (var i = 0; i < array.Length; i++)
                 {
-
+                    array[i] = new List<UserModelLive>();
+                    foreach(var ite in usuarios2.Skip(itens * i).Take(itens).ToList())
+                        array[i].Add( new UserModelLive{ user = ite, live = verificarLive(ite) });
                 }
+            }
+        }
+        catch (Exception ex)
+        {
 
-       StateHasChanged();
+        }
+
+        StateHasChanged();
+    }
+
+    
+
+    private void AcessarPortal()
+    {
+        if(destino)
+        {
+            portal = portaisDestino[indicePortalDestino - 1];
+            navigation.NavigateTo($"/portal/{indicePortalDestino}");
+        }
+        else
+        {
+            portal = portais[acessoPortal - 1];
+            navigation.NavigateTo($"/portal/{acessoPortal}");
+        }
     }
 
     public class UserModelLive

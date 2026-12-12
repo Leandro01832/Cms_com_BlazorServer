@@ -10,15 +10,19 @@
 
 <h3>Criar conteudo</h3>
 
-<Editor Id="contentextarea" Inline=false CloudChannel="5" Disable=false JsConfSrc="sample"
+@*
+ <Editor Id="contentextarea" Inline=false CloudChannel="5" Disable=false JsConfSrc="sample"
         ApiKey="px1gj9e5oqsz4iq09k64xo0soennnq76rueii3yapaqt671l" ClassName="tinymce-wrapper"
-        @bind-Value="exampleModel.Html" rows="20"   />
+        @bind-Value="exampleModel.Html" rows="20"   /> 
+*@
+
+
 
 <EditForm Model="@exampleModel" OnSubmit="@HandleSubmit">
     <DataAnnotationsValidator />
-    <ValidationSummary />
+    <ValidationSummary /> 
 
-   
+   <input type="url" placeholder="Url do youtube" @bind="@exampleModel.Html" />
 
     <p>
         <label>Story:</label>
@@ -90,6 +94,7 @@
 
     private async void HandleSubmit()
     {        
+        exampleModel.Html = buscarVideoId(exampleModel.Html);
         await Context.AddAsync(exampleModel);
         await Context.SaveChangesAsync();
 
@@ -126,7 +131,7 @@
             - capítulo 19: Story Notícias e Atualidades (Inclui notícias, atualidades, jornalismo, mídia).
             - capítulo 20: Story Tecnologia e Inovação (Inclui tecnologia, gadgets, inovação, ciência aplicada).
             - capítulo 21: Story Segurança e Proteção (Inclui segurança, proteção, vigilância, prevenção).
-           
+
             Regras Estritas de Resposta:
             1. Analise o código HTML e determine qual o capitulo.
             2. Responda APENAS com os capitulos exatos encontrados na lista acima.
@@ -159,11 +164,11 @@
 
 
 
-        if (!string.IsNullOrEmpty(exampleModel.Html))
-        {
-            exampleModel.StoryId = lista2.First(s => s.Capitulo == long.Parse(arr[0])).Id;
-            StateHasChanged();
-        }
+            if (!string.IsNullOrEmpty(exampleModel.Html))
+            {
+                exampleModel.StoryId = lista2.First(s => s.Capitulo == long.Parse(arr[0])).Id;
+                StateHasChanged();
+            }
         }
         catch (Exception ex)
         {
@@ -172,33 +177,57 @@
     }
 
     public string? ExtrairUrlIframe(string htmlIframe)
-{
-    if (string.IsNullOrWhiteSpace(htmlIframe)) return null;
-
-    // Busca pelo padrão src="URL" ou src='URL'
-    var match = Regex.Match(htmlIframe, @"src=[""'](?<url>[^""']+)[""']", RegexOptions.IgnoreCase);
-
-    if (match.Success)
     {
-        return match.Groups["url"].Value;
+        if (string.IsNullOrWhiteSpace(htmlIframe)) return null;
+
+        // Busca pelo padrão src="URL" ou src='URL'
+        var match = Regex.Match(htmlIframe, @"src=[""'](?<url>[^""']+)[""']", RegexOptions.IgnoreCase);
+
+        if (match.Success)
+        {
+            return match.Groups["url"].Value;
+        }
+
+        return htmlIframe; // Caso já seja uma URL simples
     }
 
-    return htmlIframe; // Caso já seja uma URL simples
-}
-   
     public string? ExtrairTitleIframe(string htmlIframe)
-{
-    if (string.IsNullOrWhiteSpace(htmlIframe)) return null;
-
-    // Procura por title="TEXTO" ou title='TEXTO'
-    var match = Regex.Match(htmlIframe, @"title=[""'](?<titulo>[^""']+)[""']", RegexOptions.IgnoreCase);
-
-    if (match.Success)
     {
-        return match.Groups["titulo"].Value;
+        if (string.IsNullOrWhiteSpace(htmlIframe)) return null;
+
+        // Procura por title="TEXTO" ou title='TEXTO'
+        var match = Regex.Match(htmlIframe, @"title=[""'](?<titulo>[^""']+)[""']", RegexOptions.IgnoreCase);
+
+        if (match.Success)
+        {
+            return match.Groups["titulo"].Value;
+        }
+
+        return null; // Se não encontrar o atributo title, retorna nulo em vez do HTML inteiro
     }
 
-    return null; // Se não encontrar o atributo title, retorna nulo em vez do HTML inteiro
-}
+    private string buscarVideoId(string? conteudoHtml)
+    {
+                        var arr = conteudoHtml!.Split("/");
+                     var   id_video = "";
+                        for (var index = 0; index < arr.Length; index++)
+                        {
+                            if (arr[index] == "embed" && conteudoHtml.Contains("?autoplay="))
+                            {
+                                var text = arr[index + 1];
+                                var arr2 = text.Split("?");
+                                id_video = arr2[0];
+                                break;
+                            }
+                            else if (arr[index] == "embed")
+                            {
+                                var text = arr[index + 1];
+                                var arr2 = text.Split('"');
+                                id_video = arr2[0];
+                                break;
+                            }
+                        }
+        return id_video;
+    }
 
 }

@@ -7,13 +7,17 @@
 <div class="container mt-4">
     <h3>Novo Produto</h3>
 
-    <Editor Id="contentextarea" Inline=false CloudChannel="5" Disable=false JsConfSrc="sample"
+    @*
+     <Editor Id="contentextarea" Inline=false CloudChannel="5" Disable=false JsConfSrc="sample"
         ApiKey="px1gj9e5oqsz4iq09k64xo0soennnq76rueii3yapaqt671l" ClassName="tinymce-wrapper"
         @bind-Value="produto.Html" />
+         *@
 
     <EditForm Model="@produto" OnValidSubmit="HandleValidSubmit">
         <DataAnnotationsValidator />
         <ValidationSummary />
+
+        <input type="url" placeholder="Url do youtube" @bind="@produto.Html" />
 
         <div class="mb-3">
             <label class="form-label">Título</label>
@@ -74,10 +78,36 @@
     private async Task HandleValidSubmit()
     {
         await using var context = await DbFactory.CreateDbContextAsync();
+        produto.Html = buscarVideoId(produto.Html);
         context.ProductContent.Add(produto);
         await context.SaveChangesAsync();
         Navigation.NavigateTo("/crud/produtoconteudo/1");
     }
+
+     private string buscarVideoId(string? conteudoHtml)
+    {
+                        var arr = conteudoHtml!.Split("/");
+                     var   id_video = "";
+                        for (var index = 0; index < arr.Length; index++)
+                        {
+                            if (arr[index] == "embed" && conteudoHtml.Contains("?autoplay="))
+                            {
+                                var text = arr[index + 1];
+                                var arr2 = text.Split("?");
+                                id_video = arr2[0];
+                                break;
+                            }
+                            else if (arr[index] == "embed")
+                            {
+                                var text = arr[index + 1];
+                                var arr2 = text.Split('"');
+                                id_video = arr2[0];
+                                break;
+                            }
+                        }
+        return id_video;
+    }
+
 
     private void Voltar() => Navigation.NavigateTo("/crud/produtoconteudo/1");
 }

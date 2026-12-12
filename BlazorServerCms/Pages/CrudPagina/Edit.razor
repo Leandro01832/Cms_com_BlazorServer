@@ -45,7 +45,9 @@
                 </InputSelect>
             </div>
 
-            <div class="mb-3">
+            <input type="url" placeholder="Url do youtube" @bind="@conteudo.Html" class="form-control" />
+
+            @* <div class="mb-3">
                 <label class="form-label">Conteúdo HTML</label>
                 <Editor Id="contentextarea"
             Inline=false
@@ -54,7 +56,7 @@
             JsConfSrc="sample"
             ApiKey="px1gj9e5oqsz4iq09k64xo0soennnq76rueii3yapaqt671l"
             ClassName="tinymce-wrapper" @bind-Value="conteudo.Html" />
-            </div>
+            </div> *@
 
            
 
@@ -97,6 +99,7 @@
         try 
         {
             // 3. Informa ao Entity Framework que o objeto foi modificado
+            conteudo.Html = buscarVideoId(conteudo.Html);
             context.Content.Update(conteudo!);
             await context.SaveChangesAsync();
             
@@ -107,6 +110,31 @@
             Console.WriteLine($"Erro ao atualizar: {ex.Message}");
         }
     }
+
+       private string buscarVideoId(string? conteudoHtml)
+    {
+        var arr = conteudoHtml!.Split("/");
+        var   id_video = "";
+        for (var index = 0; index < arr.Length; index++)
+        {
+            if (arr[index] == "embed" && conteudoHtml.Contains("?autoplay="))
+            {
+                var text = arr[index + 1];
+                var arr2 = text.Split("?");
+                id_video = arr2[0];
+                break;
+            }
+            else if (arr[index] == "embed")
+            {
+                var text = arr[index + 1];
+                var arr2 = text.Split('"');
+                id_video = arr2[0];
+                break;
+            }
+        }
+        return id_video;
+    }
+
 
     private void Voltar() => Navigation.NavigateTo("/crud/pagina/1");
 }

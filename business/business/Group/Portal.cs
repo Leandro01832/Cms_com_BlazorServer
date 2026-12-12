@@ -11,6 +11,7 @@ namespace business.business.Group
             
         }
         public string? Nome { get; set; }
+        public string? CidadeOrigem { get; set; }
         public string? Descricao { get; set; }
         public string? Logo { get; set; }
         public string? CorPrimaria { get; set; }
@@ -29,6 +30,7 @@ namespace business.business.Group
         public Int64 StoryId { get; set; }
         public virtual Story? Story { get; set; }
         public virtual List<Filtro>? Filtro { get; set; }
+        public virtual List<PortalDestino>? PortalDestino { get; set; }
         public virtual List<UserProfile>? UserProfile { get; set; }
         public virtual List<Criterio>? Criterio { get; set; }
     }

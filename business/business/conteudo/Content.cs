@@ -23,9 +23,7 @@ namespace business.business.conteudo
         }
 
         public MudancaEstado mudanca;
-
-        private string html;
-        
+        private string html;        
         public DateTime? Data { get; set; } = DateTime.Now;
 
         [Required(ErrorMessage = "O titulo é necessário")]
@@ -54,7 +52,9 @@ namespace business.business.conteudo
         [Display(Name = "Gerado por IA")]
         public bool IA { get; set; } = false;
 
-         
+         /// <summary>
+         /// chave do youtube
+         /// </summary>
         public string? Html{ get; set; }
 
         private int ordenar = 0;
