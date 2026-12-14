@@ -568,14 +568,14 @@
 
          portais = await ExecuteDbContextAsync(async (ctx) => 
          await ctx.Portal!
-         .Where(p => p.CidadeOrigem == portal.CidadeOrigem)
+         .Where(p => p.CidadePortalId == portal.CidadePortalId)
          .OrderBy(p => p.Id)
          .ToListAsync()); 
 
 
          portaisDestino = await ExecuteDbContextAsync(async (ctx) => 
          await ctx.Portal!
-         .Where(p => p.CidadeOrigem != portal.CidadeOrigem)
+         .Where(p => p.CidadePortalId != portal.CidadePortalId )
          .OrderBy(p => p.Id)
          .ToListAsync()); 
 

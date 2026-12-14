@@ -6,7 +6,7 @@ var player;
 
 
 const destino = { lat: -21.3886, lon: -42.6966 }; // Exemplo: Cataguases
-const raioMaximoMetros = 50000;
+const raioMaximoMetros = 30000;
 const urlDestino = "https://www.instagleo.net.br/";
 
 function distanciaEmMetros(lat1, lon1, lat2, lon2) {
@@ -30,7 +30,7 @@ if ("geolocation" in navigator) {
         destino.lon
       );
 
-      if (dist <= raioMaximoMetros) {
+      if (dist <= raioMaximoMetros && window.location.hostname !== new URL(urlDestino).hostname) {
         window.location.href = urlDestino;
       } else {
         console.log(`Você está a ${Math.round(dist)}m do local.`);

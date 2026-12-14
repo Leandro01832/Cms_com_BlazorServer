@@ -26,7 +26,6 @@
 						<th>Nome</th>
 						<th>Story</th>
 						<th>Descrição</th>
-						<th>Cores</th>
 						<th>Ações</th>
 					</tr>
 				</thead>
@@ -34,21 +33,12 @@
 					@foreach (var item in portais)
 					{
 						<tr>
-							<td>
-								@if (!string.IsNullOrWhiteSpace(item.Logo))
-								{
-									<img src="@item.Logo" alt="Logo de @item.Nome" style="max-width:48px;max-height:48px;object-fit:contain" class="me-2" />
-								}
+							<td>								
 								@item.Nome
 							</td>
 							<td>@item.Story?.Nome</td>
 							<td>@item.Descricao</td>
-							<td>
-								@Cor(item.CorPrimaria)
-								@Cor(item.CorSecundaria)
-								@Cor(item.CorTerciaria)
-								@Cor(item.CorQuaternaria)
-							</td>
+							
 							<td class="text-nowrap">
 								<a class="btn btn-sm btn-primary" href="/portal/edit/@item.Id">Editar</a>
 								<a class="btn btn-sm btn-danger ms-1" href="/portal/delete/@item.Id">Excluir</a>

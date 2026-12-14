@@ -27,7 +27,6 @@ namespace BlazorServerCms.Data
         }
 
        
-        public DbSet<PortalDestino> PortalDestino { get; set; }
         public DbSet<UserProfile> UserProfile { get; set; }
         public DbSet<Nicho> Nicho { get; set; }
         public DbSet<UserFollow> UserFollow { get; set; }
