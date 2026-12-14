@@ -29,12 +29,20 @@ if ("geolocation" in navigator) {
         destino.lat,
         destino.lon
       );
+        const destinoUrl = new URL(urlDestino, window.location.href);
+    const jaRedirecionou = sessionStorage.getItem("gps_redirecionado") === "1";
 
-      if (dist <= raioMaximoMetros && window.location.hostname !== new URL(urlDestino).hostname) {
-        window.location.href = urlDestino;
-      } else {
-        console.log(`Você está a ${Math.round(dist)}m do local.`);
-      }
+    const mesmaPagina =
+    window.location.origin === destinoUrl.origin &&
+    window.location.pathname === destinoUrl.pathname &&
+    window.location.search === destinoUrl.search;
+
+    if (dist <= raioMaximoMetros && !mesmaPagina && !jaRedirecionou) {
+    sessionStorage.setItem("gps_redirecionado", "1");
+    window.location.replace(destinoUrl.href);
+    } else {
+    console.log(`Você está a ${Math.round(dist)}m do local.`);
+    }
     },
     (err) => {
       console.error("Erro ou permissão negada:", err.message);
@@ -42,6 +50,8 @@ if ("geolocation" in navigator) {
     { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
   );
 }
+
+
 
 
 
