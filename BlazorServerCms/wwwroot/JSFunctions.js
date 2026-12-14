@@ -4,6 +4,90 @@ var teste = 1;
 var currentTime;
 var player;
 
+
+const destino = { lat: -21.3886, lon: -42.6966 }; // Exemplo: Cataguases
+const raioMaximoMetros = 50000;
+const urlDestino = "https://www.instagleo.net.br/";
+
+function distanciaEmMetros(lat1, lon1, lat2, lon2) {
+  const R = 6371000;
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+if ("geolocation" in navigator) {
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      const dist = distanciaEmMetros(
+        pos.coords.latitude,
+        pos.coords.longitude,
+        destino.lat,
+        destino.lon
+      );
+
+      if (dist <= raioMaximoMetros) {
+        window.location.href = urlDestino;
+      } else {
+        console.log(`Você está a ${Math.round(dist)}m do local.`);
+      }
+    },
+    (err) => {
+      console.error("Erro ou permissão negada:", err.message);
+    },
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+  );
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function onYouTubeIframeAPIReady(id_video) {
         player = new YT.Player('player', {
         height: '360',
