@@ -7,7 +7,6 @@ var player;
 
 const destino = { lat: -21.3886, lon: -42.6966 }; // Exemplo: Cataguases
 const raioMaximoMetros = 30000;
-const urlDestino = "https://www.instagleo.net.br/";
 
 function distanciaEmMetros(lat1, lon1, lat2, lon2) {
   const R = 6371000;
@@ -20,36 +19,47 @@ function distanciaEmMetros(lat1, lon1, lat2, lon2) {
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-if ("geolocation" in navigator) {
-  navigator.geolocation.getCurrentPosition(
-    (pos) => {
-      const dist = distanciaEmMetros(
-        pos.coords.latitude,
-        pos.coords.longitude,
-        destino.lat,
-        destino.lon
-      );
-        const destinoUrl = new URL(urlDestino, window.location.href);
-    const jaRedirecionou = sessionStorage.getItem("gps_redirecionado") === "1";
 
-    const mesmaPagina =
-    window.location.origin === destinoUrl.origin &&
-    window.location.pathname === destinoUrl.pathname &&
-    window.location.search === destinoUrl.search;
 
-    if (dist <= raioMaximoMetros && !mesmaPagina && !jaRedirecionou) {
-    sessionStorage.setItem("gps_redirecionado", "1");
-    window.location.replace(destinoUrl.href);
-    } else {
-    console.log(`Você está a ${Math.round(dist)}m do local.`);
+ window.redirecionar = (latitude, longitude, urlDest, raioMaximoMetros) => {
+    if (!("geolocation" in navigator)) {
+        return Promise.resolve("sem_gps");
     }
-    },
-    (err) => {
-      console.error("Erro ou permissão negada:", err.message);
-    },
-    { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-  );
-}
+
+    return new Promise((resolve) => {
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                const dist = distanciaEmMetros(
+                    pos.coords.latitude,
+                    pos.coords.longitude,
+                    latitude,
+                    longitude
+                );
+
+                const destinoUrl = new URL(urlDest, window.location.href);
+                const jaRedirecionou = sessionStorage.getItem("gps_redirecionado") === "1";
+
+                const mesmaPagina =
+                    window.location.origin === destinoUrl.origin &&
+                    window.location.pathname === destinoUrl.pathname &&
+                    window.location.search === destinoUrl.search;
+
+                if (dist <= raioMaximoMetros && !mesmaPagina && !jaRedirecionou) {
+                    sessionStorage.setItem("gps_redirecionado", "1");
+                    window.location.replace(destinoUrl.href);
+                    resolve("1");
+                } else {
+                    console.log(`Você está a ${Math.round(dist)}m do local.`);
+                    resolve("0");
+                }
+            },
+            (err) => {
+                console.warn("Erro de geolocalização:", err.message);
+                resolve("erro_gps");
+            }
+        );
+    });
+};
 
 
 

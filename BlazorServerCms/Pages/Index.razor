@@ -444,7 +444,7 @@
 
     protected override async Task OnParametersSetAsync()
     {     
-        if(indicePortal > 0)
+        if(indicePortal > 0 && portais.Count > indicePortal - 1)
         {
             portais = await ExecuteDbContextAsync(async (ctx) =>
                 await ctx.Portal.OrderBy(p => p.Id).ToListAsync());
@@ -457,7 +457,7 @@
             
         }  
 
-        if(portal.Html == null)
+        if(portal != null && portal.Html == null)
             {
                 var filePath = Path.Combine(Env.WebRootPath, portal.Pasta!, portal.Arquivo!);
 
@@ -545,7 +545,35 @@
                         }
                     }
 
+                        var cidades = await 
+                        ExecuteDbContextAsync(async (ctx) =>
+                         await ctx.CidadePortal!  
+                         .Include(c => c.Portal)                      
+                        .ToListAsync());
 
+                        string nume = "";
+
+                    foreach(var p in cidades)
+                    {
+                         nume = await js.InvokeAsync<string>("redirecionar",
+                        p.Latitude, p.Longitude,
+                         $"https://{p.Subdominio}.instagleo.net.br/", 30000);
+                        if(nume == "1")
+                        {
+                            portais = p.Portal.OrderBy(p => p.Id).ToList();
+                            portal = portais.FirstOrDefault()!;
+                            portaisDestino = await ExecuteDbContextAsync(async (ctx) => 
+                            await ctx.Portal!
+                            .Where(p => p.CidadePortalId != portais.First().CidadePortalId)
+                            .OrderBy(p => p.Id)
+                            .ToListAsync());                        
+                            break; 
+                        }
+                    }
+                    if(nume == "0")
+                    {
+                        navigation.NavigateTo($"https://www.instagleo.net.br/");
+                    }
 
                 }
                 catch (Exception ex)
@@ -562,6 +590,7 @@
         .GetAuthenticationStateAsync();
         var user = authState.User;         
         
+         @* 
             portal = await ExecuteDbContextAsync(async (ctx) => 
          await ctx.Portal! 
             .FirstOrDefaultAsync(f => f.Id == 2)); 
@@ -572,12 +601,12 @@
          .OrderBy(p => p.Id)
          .ToListAsync()); 
 
-
          portaisDestino = await ExecuteDbContextAsync(async (ctx) => 
          await ctx.Portal!
          .Where(p => p.CidadePortalId != portal.CidadePortalId )
          .OrderBy(p => p.Id)
-         .ToListAsync()); 
+         .ToListAsync());
+           *@
 
         if(user.Identity.IsAuthenticated)
         {
@@ -623,18 +652,6 @@
              await ctx.Story!
             .FirstOrDefaultAsync(p => p.Capitulo == repositoryPagina.CapituloLivro))!;
         }
-
-
-
-
-        @* live = await ExecuteDbContextAsync(async (ctx) => await ctx.Content!            
-        .FirstAsync(f => f.Id == 51124));
-
-        markup2 = new MarkupString(live.Html);
-
-         *@
-
-
 
 
         stopWords = new HashSet<string>(StringComparer.OrdinalIgnoreCase) 
