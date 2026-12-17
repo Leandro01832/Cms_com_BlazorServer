@@ -545,13 +545,14 @@
                         }
                     }
 
-                        var cidades = await 
+                       var cidades = await 
                         ExecuteDbContextAsync(async (ctx) =>
                          await ctx.CidadePortal!  
                          .Include(c => c.Portal)                      
                         .ToListAsync());
 
                         string nume = "";
+                      
 
                     foreach(var p in cidades)
                     {
@@ -566,14 +567,11 @@
                             await ctx.Portal!
                             .Where(p => p.CidadePortalId != portais.First().CidadePortalId)
                             .OrderBy(p => p.Id)
-                            .ToListAsync());                        
+                            .ToListAsync());   
+                            StateHasChanged();                     
                             break; 
                         }
-                    }
-                    if(nume == "0")
-                    {
-                        navigation.NavigateTo($"https://www.instagleo.net.br/");
-                    }
+                    }     
 
                 }
                 catch (Exception ex)
@@ -588,9 +586,8 @@
     {
         var authState = await AuthenticationStateProvider
         .GetAuthenticationStateAsync();
-        var user = authState.User;         
-        
-         @* 
+        var user = authState.User;          
+         
             portal = await ExecuteDbContextAsync(async (ctx) => 
          await ctx.Portal! 
             .FirstOrDefaultAsync(f => f.Id == 2)); 
@@ -606,7 +603,7 @@
          .Where(p => p.CidadePortalId != portal.CidadePortalId )
          .OrderBy(p => p.Id)
          .ToListAsync());
-           *@
+           
 
         if(user.Identity.IsAuthenticated)
         {
