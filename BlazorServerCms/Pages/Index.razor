@@ -558,9 +558,11 @@
                     {
                          nume = await js.InvokeAsync<string>("redirecionar",
                         p.Latitude, p.Longitude,
-                         $"https://{p.Subdominio}.instagleo.net.br/", 30000);
+                         $"https://{p.Subdominio}.instagleo.net.br/", p.Diametro);
                         if(nume == "1")
                         {
+                             await js.InvokeVoidAsync("alert",
+                            $"Você esta acessando os portais da cidade {p.Nome}!!!");
                             portais = p.Portal.OrderBy(p => p.Id).ToList();
                             portal = portais.FirstOrDefault()!;
                             portaisDestino = await ExecuteDbContextAsync(async (ctx) => 
